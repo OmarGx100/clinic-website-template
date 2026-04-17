@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Doctors — Evergreen Medical Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+
+  <style>
+    /* ── Page-specific styles ─────────────────────────────────────── */
+    .doctor-card { cursor: pointer; }
+    .doctor-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(27,67,50,0.1);
+    }
+
+    .doctor-quals { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+    .qual-badge {
+      font-size: 0.68rem;
+      padding: 0.2rem 0.6rem;
+      background: var(--surface-green);
+      color: var(--primary);
+      border-radius: var(--radius-xl);
+      font-weight: 500;
+    }
+
+    .lang-text { font-size: 0.75rem; color: var(--text-light); margin-top: 0.5rem; }
+
+    .view-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--primary);
+      margin-top: 0.85rem;
+      letter-spacing: 0.02em;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: gap 0.2s;
+    }
+    .view-profile-btn:hover { gap: 0.55rem; }
+
+    /* ── Modal doctor content ─────────────────────────────────────── */
+    .modal-doctor-header {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .modal-doctor-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .modal-specialty-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.85rem;
+      border-radius: var(--radius-xl);
+      background: var(--surface-green);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .modal-section-title {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 1.25rem 0 0.5rem;
+    }
+    .modal-bio {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .modal-quals-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .modal-quals-list li {
+      font-size: 0.875rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .modal-quals-list li::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .modal-lang-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .modal-lang-pill {
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-xl);
+      background: var(--surface-warm);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 400;
+    }
+
+    .days-strip { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .day-pill {
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-xl);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .day-pill.available { background: var(--surface-green); color: var(--primary); }
+    .day-pill.unavailable { background: var(--surface-warm); color: var(--text-light); }
+
+    .modal-book-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.85rem 1.75rem;
+      border-radius: var(--radius-xl);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      margin-top: 1.5rem;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .modal-book-btn:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(27,67,50,0.2);
+    }
+
+    .modal-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .doctors-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <script src="assets/js/clinic-config.js"></script>
+  <script src="assets/js/theme-engine.js"></script>
+  <script src="assets/js/router.js"></script>
+  <script src="assets/js/components.js"></script>
+
+  <div id="alert-bar-placeholder"></div>
+  <div id="nav-placeholder"></div>
+
+  <main style="padding-top: 6rem; padding-bottom: 5rem; min-height: 100vh;">
+    <div class="container">
+
+      <!-- Page header -->
+      <div style="margin-bottom: 3rem;">
+        <p class="section-label">Our Team</p>
+        <h1 class="section-title" style="margin-bottom: 1rem;">Meet Our <em>Physicians</em></h1>
+        <p class="section-desc">Board-certified specialists committed to your long-term health.</p>
+      </div>
+
+      <!-- Specialty filter pills -->
+      <div class="filter-pills" id="specialty-filters">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- Doctor grid -->
+      <div class="doctors-grid" id="doctors-grid">
+        <!-- rendered by JS -->
+      </div>
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <!-- Modal overlay pre-placed so components.js wires event handlers to it -->
+  <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <button class="modal-close" id="modal-close-btn" aria-label="Close">&#x2715;</button>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="scroll-top" id="scroll-top" aria-label="Scroll to top">&#x2191;</button>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ─── DOM helpers (no innerHTML) ─────────────────────────────── */
+    function el(tag, cls) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      return node;
+    }
+    function txt(node, text) {
+      node.textContent = text;
+      return node;
+    }
+    /** Remove all child nodes from a container element */
+    function clearChildren(node) {
+      while (node.firstChild) {
+        node.removeChild(node.firstChild);
+      }
+    }
+
+    /* ─── Scroll-reveal ──────────────────────────────────────────── */
+    function initReveal() {
+      if (!window.IntersectionObserver) return;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      document.querySelectorAll('.reveal').forEach(function (node) {
+        observer.observe(node);
+      });
+    }
+
+    /* ─── Scroll-top button ──────────────────────────────────────── */
+    function initScrollTop() {
+      var btn = document.getElementById('scroll-top');
+      if (!btn) return;
+      window.addEventListener('scroll', function () {
+        btn.classList.toggle('visible', window.scrollY > 400);
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    /* ─── Build a doctor card ────────────────────────────────────── */
+    function buildDoctorCard(doc) {
+      var card = el('div', 'doctor-card reveal');
+
+      /* photo area */
+      var photo = el('div', 'doctor-photo');
+
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 100 120');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('aria-hidden', 'true');
+
+      var c1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c1.setAttribute('cx', '50'); c1.setAttribute('cy', '38'); c1.setAttribute('r', '22');
+      c1.setAttribute('stroke', '#1B4332'); c1.setAttribute('stroke-width', '1.5'); c1.setAttribute('opacity', '0.3');
+
+      var p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p1.setAttribute('d', 'M10 120c0-22 18-40 40-40s40 18 40 40');
+      p1.setAttribute('stroke', '#1B4332'); p1.setAttribute('stroke-width', '1.5');
+      p1.setAttribute('opacity', '0.3'); p1.setAttribute('stroke-linecap', 'round');
+
+      svg.appendChild(c1);
+      svg.appendChild(p1);
+
+      var initDiv = el('div', 'doctor-photo-initials');
+      txt(initDiv, doc.initials);
+
+      photo.appendChild(svg);
+      photo.appendChild(initDiv);
+
+      /* info area */
+      var info = el('div', 'doctor-info');
+
+      var specEl = el('div', 'doctor-specialty');
+      txt(specEl, doc.specialty);
+
+      var nameEl = el('div', 'doctor-name');
+      txt(nameEl, doc.name);
+
+      /* first qualification as brief credential line */
+      var bioEl = el('div', 'doctor-bio');
+      var firstQual = (doc.qualifications && doc.qualifications.length) ? doc.qualifications[0] : '';
+      txt(bioEl, firstQual);
+
+      /* languages */
+      var langEl = el('p', 'lang-text');
+      if (doc.languages && doc.languages.length) {
+        txt(langEl, 'Languages: ' + doc.languages.join(', '));
+      }
+
+      /* view profile button */
+      var viewBtn = el('button', 'view-profile-btn');
+      txt(viewBtn, 'View Profile \u2192');
+      viewBtn.type = 'button';
+      viewBtn.setAttribute('aria-label', 'View profile for ' + doc.name);
+
+      info.appendChild(specEl);
+      info.appendChild(nameEl);
+      info.appendChild(bioEl);
+      info.appendChild(langEl);
+      info.appendChild(viewBtn);
+
+      card.appendChild(photo);
+      card.appendChild(info);
+
+      /* click handler shared by card and button */
+      function handleOpen(e) {
+        e.stopPropagation();
+        openDoctorModal(doc);
+      }
+      card.addEventListener('click', handleOpen);
+      viewBtn.addEventListener('click', handleOpen);
+
+      return card;
+    }
+
+    /* ─── Build modal DOM and inject directly ─────────────────────
+       Strategy: build the full modal content as a real DOM tree,
+       then inject it into .modal-body directly (bypassing outerHTML
+       and the MODAL.open HTML-string path) to avoid any
+       serialisation round-trip.                                     */
+    function openDoctorModal(doc) {
+      var overlay = document.getElementById('modal-overlay');
+      if (!overlay) return;
+
+      var body = overlay.querySelector('.modal-body');
+      if (!body) return;
+
+      /* clear previous content safely */
+      clearChildren(body);
+
+      /* ── header: avatar + specialty badge + name ── */
+      var header = el('div', 'modal-doctor-header');
+
+      var avatar = el('div', 'modal-doctor-avatar');
+      txt(avatar, doc.initials);
+
+      var headerText = el('div');
+
+      var badge = el('span', 'modal-specialty-badge');
+      txt(badge, doc.specialty);
+
+      var modalName = el('h2', 'modal-title');
+      modalName.id = 'modal-title';
+      txt(modalName, doc.name);
+
+      headerText.appendChild(badge);
+      headerText.appendChild(modalName);
+      header.appendChild(avatar);
+      header.appendChild(headerText);
+      body.appendChild(header);
+
+      /* divider */
+      var hr = el('hr', 'modal-divider');
+      body.appendChild(hr);
+
+      /* bio */
+      var bioTitle = el('p', 'modal-section-title');
+      txt(bioTitle, 'About');
+      var bioText = el('p', 'modal-bio');
+      txt(bioText, doc.bio);
+      body.appendChild(bioTitle);
+      body.appendChild(bioText);
+
+      /* qualifications */
+      if (doc.qualifications && doc.qualifications.length) {
+        var qualsTitle = el('p', 'modal-section-title');
+        txt(qualsTitle, 'Qualifications');
+        var qualsList = el('ul', 'modal-quals-list');
+        doc.qualifications.forEach(function (q) {
+          var li = document.createElement('li');
+          txt(li, q);
+          qualsList.appendChild(li);
+        });
+        body.appendChild(qualsTitle);
+        body.appendChild(qualsList);
+      }
+
+      /* languages */
+      if (doc.languages && doc.languages.length) {
+        var langTitle = el('p', 'modal-section-title');
+        txt(langTitle, 'Languages Spoken');
+        var langPills = el('div', 'modal-lang-pills');
+        doc.languages.forEach(function (lang) {
+          var pill = el('span', 'modal-lang-pill');
+          txt(pill, lang);
+          langPills.appendChild(pill);
+        });
+        body.appendChild(langTitle);
+        body.appendChild(langPills);
+      }
+
+      /* availability days */
+      var ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      var daysTitle = el('p', 'modal-section-title');
+      txt(daysTitle, 'Available Days');
+      var strip = el('div', 'days-strip');
+      ALL_DAYS.forEach(function (day) {
+        var dayEl = el('span', 'day-pill');
+        txt(dayEl, day);
+        var available = doc.workingDays && doc.workingDays.indexOf(day) !== -1;
+        dayEl.classList.add(available ? 'available' : 'unavailable');
+        strip.appendChild(dayEl);
+      });
+      body.appendChild(daysTitle);
+      body.appendChild(strip);
+
+      /* book appointment button */
+      var bookBtn = el('button', 'modal-book-btn');
+      txt(bookBtn, 'Book Appointment \u2192');
+      bookBtn.type = 'button';
+      bookBtn.addEventListener('click', function () {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        window.location.href = 'booking.html?doctor=' + encodeURIComponent(doc.id);
+      });
+      body.appendChild(bookBtn);
+
+      /* open the overlay */
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    /* ─── Render filter pills ────────────────────────────────────── */
+    var currentFilter = 'All';
+
+    function renderPills(specialties) {
+      var container = document.getElementById('specialty-filters');
+      if (!container) return;
+      clearChildren(container);
+
+      var allLabels = ['All'].concat(specialties);
+      allLabels.forEach(function (spec) {
+        var btn = el('button', 'pill');
+        if (spec === currentFilter) btn.classList.add('active');
+        txt(btn, spec);
+        btn.type = 'button';
+        btn.addEventListener('click', function () {
+          currentFilter = spec;
+          container.querySelectorAll('.pill').forEach(function (p) {
+            p.classList.toggle('active', p.textContent === currentFilter);
+          });
+          renderGrid();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    /* ─── Render doctor grid ─────────────────────────────────────── */
+    function renderGrid() {
+      var grid = document.getElementById('doctors-grid');
+      if (!grid) return;
+      clearChildren(grid);
+
+      var docs = (window.CLINIC_CONFIG && window.CLINIC_CONFIG.doctors) || [];
+      var filtered = currentFilter === 'All'
+        ? docs
+        : docs.filter(function (d) { return d.specialty === currentFilter; });
+
+      if (filtered.length === 0) {
+        var empty = el('div', 'doctors-empty');
+        txt(empty, 'No doctors found for this specialty.');
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(function (doc, i) {
+        var card = buildDoctorCard(doc);
+        card.style.transitionDelay = (i * 0.08) + 's';
+        grid.appendChild(card);
+      });
+
+      initReveal();
+    }
+
+    /* ─── Wire pre-placed modal close button ─────────────────────── */
+    function initModalClose() {
+      var overlay = document.getElementById('modal-overlay');
+      var closeBtn = document.getElementById('modal-close-btn');
+      if (!overlay || !closeBtn) return;
+
+      function closeModal() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      closeBtn.addEventListener('click', closeModal);
+
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.key === 'Escape' || e.key === 'Esc') && overlay.classList.contains('open')) {
+          closeModal();
+        }
+      });
+    }
+
+    /* ─── Init on DOMContentLoaded ───────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', function () {
+      var docs = (window.CLINIC_CONFIG && window.CLINIC_CONFIG.doctors) || [];
+
+      /* collect unique specialties in order */
+      var seen = Object.create(null);
+      var specialties = [];
+      docs.forEach(function (d) {
+        if (!seen[d.specialty]) {
+          seen[d.specialty] = true;
+          specialties.push(d.specialty);
+        }
+      });
+
+      renderPills(specialties);
+      renderGrid();
+      initScrollTop();
+      initModalClose();
+    });
+
+  })();
+  </script>
+</body>
+</html>

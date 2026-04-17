@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment — Evergreen Medical Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+
+  <style>
+    .service-card { cursor: pointer; transition: background 0.2s, border 0.2s; border: 2px solid transparent; }
+    .service-card.selected { background: var(--surface-green); border: 2px solid var(--primary); }
+
+    .doctor-select-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .doctor-select-card:hover { border-color: var(--primary-light); }
+    .doctor-select-card.selected { border-color: var(--primary); background: var(--surface-green); }
+    .doctor-select-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .doc-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 1rem 0; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .cal-header-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--primary-dark); }
+    .cal-nav-btn {
+      background: none; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      padding: 0.35rem 0.8rem; cursor: pointer; font-family: var(--font-body);
+      font-size: 0.8rem; color: var(--text-muted); transition: border-color 0.2s, color 0.2s;
+    }
+    .cal-nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .cal-day-name { text-align: center; font-size: 0.75rem; font-weight: 500; color: var(--text-muted); padding: 0.4rem 0; }
+    .cal-day {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm); font-size: 0.875rem; cursor: pointer; transition: all 0.2s;
+    }
+    .cal-day.available:hover { background: var(--surface-green); color: var(--primary); }
+    .cal-day.selected { background: var(--primary); color: #fff; }
+    .cal-day.unavailable { color: var(--text-light); cursor: default; opacity: 0.4; }
+    .cal-day.empty { cursor: default; }
+
+    .time-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; margin-top: 1.5rem; }
+    .time-slot {
+      padding: 0.6rem; text-align: center; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+    }
+    .time-slot.available:hover { border-color: var(--primary); color: var(--primary); }
+    .time-slot.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .time-slot.booked { background: var(--surface-warm); color: var(--text-light); cursor: default; }
+
+    .booking-summary { background: var(--surface-green); border-radius: var(--radius-lg); padding: 2rem; border: 1.5px solid var(--border); }
+    .booking-confirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    @media (max-width: 640px) { .booking-confirm-grid { grid-template-columns: 1fr; } }
+
+    .step-label-row { display: flex; flex-direction: column; align-items: center; }
+
+    .confirm-icon {
+      width: 64px; height: 64px; background: var(--surface-green); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;
+    }
+    .confirm-modal-title { font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; color: var(--primary-dark); text-align: center; margin-bottom: 0.5rem; }
+    .confirm-ref { text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .confirm-ref strong { color: var(--primary); font-family: var(--font-display); font-size: 1rem; }
+    .confirm-summary { background: var(--bg); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; }
+    .confirm-summary-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.875rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+    .confirm-summary-row:last-child { border-bottom: none; }
+    .confirm-summary-label { color: var(--text-muted); }
+    .confirm-summary-value { color: var(--text); font-weight: 500; text-align: right; }
+    .confirm-modal-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .step-section-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; color: var(--primary-dark); margin-bottom: 0.4rem; }
+    .step-section-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2rem; }
+
+    .services-select-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+
+    .duration-info { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
+    .availability-chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.75rem; color: var(--primary); background: var(--surface-green);
+      border-radius: var(--radius-xl); padding: 0.25rem 0.7rem; font-weight: 500;
+    }
+
+    .field-error { border-color: #e53e3e !important; }
+    .field-error-msg { font-size: 0.75rem; color: #e53e3e; margin-top: 0.25rem; display: none; }
+    .field-error-msg.visible { display: block; }
+
+    .summary-line { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+    .summary-line:last-child { border-bottom: none; }
+    .summary-line-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+    .summary-line-value { font-size: 0.95rem; color: var(--text); font-weight: 400; }
+
+    .no-doctors-msg { text-align: center; padding: 3rem; color: var(--text-muted); font-size: 0.9rem; }
+    .time-section-heading { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--primary-dark); margin-bottom: 0.25rem; }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <script src="assets/js/clinic-config.js"></script>
+  <script src="assets/js/theme-engine.js"></script>
+  <script src="assets/js/router.js"></script>
+  <script src="assets/js/components.js"></script>
+
+  <div id="nav-placeholder"></div>
+
+  <main style="padding-top: 6rem; padding-bottom: 4rem; min-height: 100vh;">
+    <div class="container">
+
+      <!-- Step indicator -->
+      <div class="wizard-steps" id="wizard-steps"></div>
+
+      <!-- Step 1: Select Service -->
+      <div class="wizard-panel active" id="step-1">
+        <p class="step-section-title">Choose a Service</p>
+        <p class="step-section-desc">Select the type of appointment you need.</p>
+        <div class="filter-pills" id="s1-pills"></div>
+        <div class="services-select-grid" id="s1-grid"></div>
+        <div class="wizard-nav">
+          <span></span>
+          <button class="btn-primary" id="s1-next" disabled>Next &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Select Doctor -->
+      <div class="wizard-panel" id="step-2">
+        <p class="step-section-title">Choose a Doctor</p>
+        <p class="step-section-desc">The following doctors offer your selected service.</p>
+        <div class="doctor-select-grid" id="s2-grid"></div>
+        <div class="wizard-nav">
+          <button class="btn-outline" id="s2-back">&larr; Back</button>
+          <button class="btn-primary" id="s2-next" disabled>Next &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Select Date & Time -->
+      <div class="wizard-panel" id="step-3">
+        <p class="step-section-title">Select Date &amp; Time</p>
+        <p class="step-section-desc">Pick an available date, then choose a time slot.</p>
+
+        <div style="max-width: 440px;">
+          <div class="cal-header">
+            <button class="cal-nav-btn" id="cal-prev">&lsaquo; Previous</button>
+            <span class="cal-header-title" id="cal-month-label"></span>
+            <button class="cal-nav-btn" id="cal-next">Next &rsaquo;</button>
+          </div>
+          <div class="calendar-grid" id="cal-grid"></div>
+        </div>
+
+        <div id="time-section" style="display:none; margin-top: 1.5rem;">
+          <p class="time-section-heading" id="time-section-date"></p>
+          <p id="time-duration-note" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.5rem;"></p>
+          <div class="time-grid" id="s3-times"></div>
+        </div>
+
+        <div class="wizard-nav">
+          <button class="btn-outline" id="s3-back">&larr; Back</button>
+          <button class="btn-primary" id="s3-next" disabled>Next &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Confirm -->
+      <div class="wizard-panel" id="step-4">
+        <p class="step-section-title">Confirm Your Appointment</p>
+        <p class="step-section-desc">Please complete your details to finalise the booking.</p>
+
+        <div class="booking-confirm-grid">
+          <div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-first">First Name *</label>
+                <input type="text" id="f-first" placeholder="Jane" autocomplete="given-name">
+                <span class="field-error-msg" id="err-first">First name is required.</span>
+              </div>
+              <div class="form-group">
+                <label for="f-last">Last Name *</label>
+                <input type="text" id="f-last" placeholder="Smith" autocomplete="family-name">
+                <span class="field-error-msg" id="err-last">Last name is required.</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-email">Email Address *</label>
+              <input type="email" id="f-email" placeholder="jane@example.com" autocomplete="email">
+              <span class="field-error-msg" id="err-email">A valid email is required.</span>
+            </div>
+            <div class="form-group">
+              <label for="f-phone">Phone Number</label>
+              <input type="tel" id="f-phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
+            </div>
+            <div class="form-group">
+              <label for="f-notes">Additional Notes <span style="color:var(--text-light); font-weight:300;">(optional)</span></label>
+              <textarea id="f-notes" placeholder="Any information you'd like the doctor to know in advance..."></textarea>
+            </div>
+          </div>
+
+          <div class="booking-summary" id="s4-summary">
+            <p style="font-family:var(--font-display); font-size:1.15rem; font-weight:600; color:var(--primary-dark); margin-bottom:1.25rem;">Appointment Summary</p>
+            <div id="s4-summary-lines"></div>
+          </div>
+        </div>
+
+        <div class="wizard-nav">
+          <button class="btn-outline" id="s4-back">&larr; Back</button>
+          <button class="btn-primary" id="s4-confirm">Confirm Booking</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+  <div id="alert-bar-placeholder"></div>
+  <div id="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" aria-label="Close">&#x2715;</button>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ─── State ───────────────────────────────────────────────────────────────
+    var state = {
+      step: 1,
+      selectedServiceId: null,
+      selectedDoctorId:  null,
+      selectedDate:      null,
+      selectedTime:      null,
+      calYear:  null,
+      calMonth: null,
+      unavailableDays: []
+    };
+
+    // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    function cfg() { return window.CLINIC_CONFIG || {}; }
+
+    function getService(id) {
+      return (cfg().services || []).find(function (s) { return s.id === id; }) || null;
+    }
+    function getDoctor(id) {
+      return (cfg().doctors || []).find(function (d) { return d.id === id; }) || null;
+    }
+
+    function mk(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = text;
+      return n;
+    }
+
+    function formatDate(d) {
+      if (!d) return '';
+      return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function buildUnavailableDays(year, month) {
+      var blocked = [7, 14, 21];
+      var result = [];
+      var d = new Date(year, month, 1);
+      var weekdays = [];
+      while (d.getMonth() === month) {
+        var dow = d.getDay();
+        if (dow !== 0 && dow !== 6) weekdays.push(d.getDate());
+        d.setDate(d.getDate() + 1);
+      }
+      blocked.forEach(function (idx) {
+        if (weekdays[idx] !== undefined) result.push(weekdays[idx]);
+      });
+      return result;
+    }
+
+    function buildTimeSlots(duration) {
+      var slots = [];
+      var start = 9 * 60;
+      var end   = 17 * 60;
+      for (var m = start; m < end; m += duration) {
+        var h = Math.floor(m / 60);
+        var min = m % 60;
+        var ampm = h < 12 ? 'AM' : 'PM';
+        var h12 = h % 12 || 12;
+        var label = h12 + ':' + (min === 0 ? '00' : (min < 10 ? '0' + min : min)) + ' ' + ampm;
+        slots.push(label);
+      }
+      return slots;
+    }
+
+    function isSlotBooked(day, slotIndex) {
+      return (day * 3 + slotIndex) % 7 === 0;
+    }
+
+    // ─── SVG icons via DOM (no innerHTML) ────────────────────────────────────
+
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function makeSvg(attrs) {
+      var svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', attrs.viewBox || '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.6');
+      svg.setAttribute('aria-hidden', 'true');
+      return svg;
+    }
+
+    function svgPath(d) {
+      var p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', d);
+      return p;
+    }
+    function svgPolyline(points) {
+      var p = document.createElementNS(SVG_NS, 'polyline');
+      p.setAttribute('points', points);
+      return p;
+    }
+    function svgPolygon(points) {
+      var p = document.createElementNS(SVG_NS, 'polygon');
+      p.setAttribute('points', points);
+      return p;
+    }
+    function svgCircle(cx, cy, r) {
+      var c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
+      return c;
+    }
+
+    var SERVICE_ICON_BUILDERS = {
+      heart: function (svg) {
+        svg.appendChild(svgPath('M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z'));
+      },
+      activity: function (svg) {
+        svg.appendChild(svgPolyline('22 12 18 12 15 21 9 3 6 12 2 12'));
+      },
+      star: function (svg) {
+        svg.appendChild(svgPolygon('12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'));
+      },
+      droplet: function (svg) {
+        svg.appendChild(svgPath('M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z'));
+      },
+      zap: function (svg) {
+        svg.appendChild(svgPolygon('13 2 3 14 12 14 11 22 21 10 12 10 13 2'));
+      },
+      cloud: function (svg) {
+        svg.appendChild(svgPath('M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z'));
+      },
+      eye: function (svg) {
+        svg.appendChild(svgPath('M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'));
+        svg.appendChild(svgCircle('12', '12', '3'));
+      },
+      brain: function (svg) {
+        svg.appendChild(svgPath('M9.5 2A2.5 2.5 0 0 1 12 4.5V12'));
+        svg.appendChild(svgPath('M14.5 2A2.5 2.5 0 0 0 12 4.5'));
+        svg.appendChild(svgPath('M12 12v9'));
+        svg.appendChild(svgPath('M9.5 22a2.5 2.5 0 0 0 5 0'));
+        svg.appendChild(svgPath('M4.5 7A2.5 2.5 0 0 0 7 9.5H12'));
+        svg.appendChild(svgPath('M4.5 7A2.5 2.5 0 0 1 7 4.5'));
+        svg.appendChild(svgPath('M19.5 7A2.5 2.5 0 0 1 17 9.5H12'));
+        svg.appendChild(svgPath('M19.5 7A2.5 2.5 0 0 0 17 4.5'));
+      }
+    };
+
+    function buildServiceIcon(iconKey) {
+      var svg = makeSvg({});
+      var builder = SERVICE_ICON_BUILDERS[iconKey] || SERVICE_ICON_BUILDERS['heart'];
+      builder(svg);
+      return svg;
+    }
+
+    function buildCheckSvg() {
+      var svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2.2');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.width = '32px';
+      svg.style.height = '32px';
+      svg.style.stroke = 'var(--primary)';
+      var poly = document.createElementNS(SVG_NS, 'polyline');
+      poly.setAttribute('points', '20 6 9 17 4 12');
+      poly.setAttribute('stroke-linecap', 'round');
+      poly.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(poly);
+      return svg;
+    }
+
+    // ─── Step Indicator ───────────────────────────────────────────────────────
+
+    var STEP_LABELS = ['Service', 'Doctor', 'Date & Time', 'Confirm'];
+
+    function renderStepIndicator() {
+      var container = document.getElementById('wizard-steps');
+      if (!container) return;
+      while (container.firstChild) container.removeChild(container.firstChild);
+
+      STEP_LABELS.forEach(function (label, i) {
+        var stepNum  = i + 1;
+        var isDone   = stepNum < state.step;
+        var isActive = stepNum === state.step;
+
+        var cls = 'wizard-step' + (isDone ? ' done' : isActive ? ' active' : '');
+        var stepWrap = mk('div', cls);
+
+        var labelRow = mk('div', 'step-label-row');
+        var dot = mk('div', 'wizard-step-dot', isDone ? '\u2713' : String(stepNum));
+        var lbl = mk('span', 'wizard-step-label', label);
+        labelRow.appendChild(dot);
+        labelRow.appendChild(lbl);
+        stepWrap.appendChild(labelRow);
+
+        if (i < STEP_LABELS.length - 1) {
+          stepWrap.appendChild(mk('div', 'wizard-step-line'));
+        }
+        container.appendChild(stepWrap);
+      });
+    }
+
+    // ─── Panel visibility ─────────────────────────────────────────────────────
+
+    function showStep(n) {
+      state.step = n;
+      [1, 2, 3, 4].forEach(function (i) {
+        var p = document.getElementById('step-' + i);
+        if (p) p.classList.toggle('active', i === n);
+      });
+      renderStepIndicator();
+    }
+
+    // ─── Step 1: Services ─────────────────────────────────────────────────────
+
+    function renderStep1() {
+      var services   = cfg().services || [];
+      var categories = ['All'];
+      services.forEach(function (s) {
+        if (categories.indexOf(s.category) === -1) categories.push(s.category);
+      });
+
+      var pillsContainer = document.getElementById('s1-pills');
+      while (pillsContainer.firstChild) pillsContainer.removeChild(pillsContainer.firstChild);
+
+      categories.forEach(function (cat, i) {
+        var pill = mk('button', 'pill' + (i === 0 ? ' active' : ''), cat);
+        pill.addEventListener('click', function () {
+          pillsContainer.querySelectorAll('.pill').forEach(function (p) { p.classList.remove('active'); });
+          pill.classList.add('active');
+          filterServiceCards(cat);
+        });
+        pillsContainer.appendChild(pill);
+      });
+
+      var grid = document.getElementById('s1-grid');
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+      services.forEach(function (svc) {
+        var card = mk('div', 'service-card');
+        card.dataset.id = svc.id;
+        card.dataset.category = svc.category;
+        if (state.selectedServiceId === svc.id) card.classList.add('selected');
+
+        // Icon
+        var iconWrap = mk('div', 'service-icon');
+        iconWrap.appendChild(buildServiceIcon(svc.icon));
+        card.appendChild(iconWrap);
+
+        // Category badge
+        var badge = mk('span', 'badge badge-green', svc.category);
+        badge.style.marginBottom = '0.5rem';
+        badge.style.display = 'inline-flex';
+        card.appendChild(badge);
+
+        // Name
+        card.appendChild(mk('p', 'service-name', svc.name));
+
+        // Duration + price row
+        var meta = mk('div');
+        meta.style.cssText = 'display:flex; gap:0.75rem; align-items:center; margin-bottom:0.5rem;';
+        meta.appendChild(mk('span', 'duration-info', svc.duration + ' min'));
+        var price = mk('span', null, svc.priceRange);
+        price.style.cssText = 'font-size:0.8rem; color:var(--accent); font-weight:500;';
+        meta.appendChild(price);
+        card.appendChild(meta);
+
+        // Short desc
+        card.appendChild(mk('p', 'service-desc', svc.shortDesc));
+
+        card.addEventListener('click', function () {
+          grid.querySelectorAll('.service-card').forEach(function (c) { c.classList.remove('selected'); });
+          card.classList.add('selected');
+          state.selectedServiceId = svc.id;
+          document.getElementById('s1-next').disabled = false;
+        });
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById('s1-next').disabled = !state.selectedServiceId;
+    }
+
+    function filterServiceCards(category) {
+      document.querySelectorAll('#s1-grid .service-card').forEach(function (card) {
+        card.style.display = (category === 'All' || card.dataset.category === category) ? '' : 'none';
+      });
+    }
+
+    // ─── Step 2: Doctors ──────────────────────────────────────────────────────
+
+    var DOC_AVATAR_COLORS = ['#1B4332','#2D6A4F','#0F2A1F','#3A5A40','#1F3D2A','#2C5F44'];
+
+    function renderStep2() {
+      var grid = document.getElementById('s2-grid');
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+      var allDoctors = cfg().doctors || [];
+      var doctors = allDoctors.filter(function (d) {
+        return d.services && d.services.indexOf(state.selectedServiceId) !== -1;
+      });
+
+      if (doctors.length === 0) {
+        grid.appendChild(mk('p', 'no-doctors-msg', 'No doctors currently available for this service.'));
+        document.getElementById('s2-next').disabled = true;
+        return;
+      }
+
+      doctors.forEach(function (doc) {
+        var card = mk('div', 'doctor-select-card');
+        card.dataset.id = doc.id;
+        if (state.selectedDoctorId === doc.id) card.classList.add('selected');
+
+        // Header
+        var headerRow = mk('div');
+        headerRow.style.cssText = 'display:flex; align-items:flex-start; gap:1rem; margin-bottom:1rem;';
+
+        var avatar = mk('div', 'doc-avatar', doc.initials);
+        var hIdx   = allDoctors.findIndex(function (d) { return d.id === doc.id; });
+        avatar.style.background = DOC_AVATAR_COLORS[hIdx % DOC_AVATAR_COLORS.length];
+
+        var nameBlock = mk('div');
+        var docName   = mk('p', 'doctor-name', doc.name);
+        docName.style.marginBottom = '0.15rem';
+        nameBlock.appendChild(docName);
+        nameBlock.appendChild(mk('p', 'doctor-specialty', doc.specialty));
+        headerRow.appendChild(avatar);
+        headerRow.appendChild(nameBlock);
+        card.appendChild(headerRow);
+
+        // Qualifications (first 2)
+        var quals = (doc.qualifications || []).slice(0, 2);
+        if (quals.length) {
+          var qualRow = mk('div');
+          qualRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.75rem;';
+          quals.forEach(function (q) { qualRow.appendChild(mk('span', 'badge badge-gray', q)); });
+          card.appendChild(qualRow);
+        }
+
+        // Languages
+        if (doc.languages && doc.languages.length) {
+          var langEl = mk('div', null, 'Languages: ' + doc.languages.join(', '));
+          langEl.style.cssText = 'font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;';
+          card.appendChild(langEl);
+        }
+
+        // Availability chip
+        card.appendChild(mk('span', 'availability-chip', 'Next: Tomorrow 10:00 AM'));
+
+        card.addEventListener('click', function () {
+          grid.querySelectorAll('.doctor-select-card').forEach(function (c) { c.classList.remove('selected'); });
+          card.classList.add('selected');
+          state.selectedDoctorId = doc.id;
+          document.getElementById('s2-next').disabled = false;
+        });
+
+        grid.appendChild(card);
+      });
+
+      document.getElementById('s2-next').disabled = !state.selectedDoctorId;
+    }
+
+    // ─── Step 3: Calendar & Time ──────────────────────────────────────────────
+
+    function renderCalendar() {
+      var year  = state.calYear;
+      var month = state.calMonth;
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      state.unavailableDays = buildUnavailableDays(year, month);
+
+      var monthLabel = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-month-label').textContent = monthLabel;
+
+      var grid = document.getElementById('cal-grid');
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function (dn) {
+        grid.appendChild(mk('div', 'cal-day-name', dn));
+      });
+
+      var firstDow = new Date(year, month, 1).getDay();
+      for (var i = 0; i < firstDow; i++) {
+        grid.appendChild(mk('div', 'cal-day empty'));
+      }
+
+      var daysInMonth = new Date(year, month + 1, 0).getDate();
+      for (var d = 1; d <= daysInMonth; d++) {
+        var cellDate = new Date(year, month, d);
+        cellDate.setHours(0, 0, 0, 0);
+        var dow        = cellDate.getDay();
+        var isWeekend  = (dow === 0 || dow === 6);
+        var isPast     = cellDate <= today;
+        var isBlocked  = state.unavailableDays.indexOf(d) !== -1;
+        var isSelected = state.selectedDate && cellDate.getTime() === state.selectedDate.getTime();
+
+        var cell = mk('div', 'cal-day', String(d));
+
+        if (isSelected) {
+          cell.classList.add('selected');
+        } else if (isWeekend || isPast || isBlocked) {
+          cell.classList.add('unavailable');
+        } else {
+          cell.classList.add('available');
+          (function (date) {
+            cell.addEventListener('click', function () {
+              state.selectedDate = date;
+              state.selectedTime = null;
+              document.getElementById('s3-next').disabled = true;
+              renderCalendar();
+              renderTimeSlots();
+            });
+          })(new Date(cellDate));
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderTimeSlots() {
+      var section   = document.getElementById('time-section');
+      var timesGrid = document.getElementById('s3-times');
+
+      if (!state.selectedDate) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+
+      document.getElementById('time-section-date').textContent = formatDate(state.selectedDate);
+
+      var svc      = getService(state.selectedServiceId);
+      var duration = svc ? svc.duration : 30;
+      document.getElementById('time-duration-note').textContent =
+        'This appointment is ' + duration + ' minutes.';
+
+      while (timesGrid.firstChild) timesGrid.removeChild(timesGrid.firstChild);
+
+      var slots = buildTimeSlots(duration);
+      var day   = state.selectedDate.getDate();
+
+      slots.forEach(function (slot, idx) {
+        var booked     = isSlotBooked(day, idx);
+        var isSelected = slot === state.selectedTime;
+
+        var cell = mk('div', 'time-slot', slot);
+
+        if (isSelected) {
+          cell.classList.add('selected');
+        } else if (booked) {
+          cell.classList.add('booked');
+          cell.title = 'This slot is unavailable';
+        } else {
+          cell.classList.add('available');
+          (function (s) {
+            cell.addEventListener('click', function () {
+              state.selectedTime = s;
+              document.getElementById('s3-next').disabled = false;
+              renderTimeSlots();
+            });
+          })(slot);
+        }
+
+        timesGrid.appendChild(cell);
+      });
+    }
+
+    function renderStep3() {
+      if (state.calYear === null) {
+        var now        = new Date();
+        state.calYear  = now.getFullYear();
+        state.calMonth = now.getMonth();
+      }
+      document.getElementById('s3-next').disabled = !(state.selectedDate && state.selectedTime);
+      renderCalendar();
+      if (state.selectedDate) renderTimeSlots();
+    }
+
+    // ─── Step 4: Confirm ──────────────────────────────────────────────────────
+
+    function renderStep4() {
+      var svc = getService(state.selectedServiceId);
+      var doc = getDoctor(state.selectedDoctorId);
+
+      var linesContainer = document.getElementById('s4-summary-lines');
+      while (linesContainer.firstChild) linesContainer.removeChild(linesContainer.firstChild);
+
+      [
+        { label: 'Service', value: svc ? svc.name : '-' },
+        { label: 'Doctor',  value: doc ? doc.name : '-' },
+        { label: 'Date',    value: state.selectedDate ? formatDate(state.selectedDate) : '-' },
+        { label: 'Time',    value: state.selectedTime || '-' }
+      ].forEach(function (item) {
+        var row = mk('div', 'summary-line');
+        row.appendChild(mk('span', 'summary-line-label', item.label));
+        row.appendChild(mk('span', 'summary-line-value', item.value));
+        linesContainer.appendChild(row);
+      });
+    }
+
+    // ─── Validation ───────────────────────────────────────────────────────────
+
+    function validateStep4() {
+      var first = document.getElementById('f-first');
+      var last  = document.getElementById('f-last');
+      var email = document.getElementById('f-email');
+      var valid = true;
+
+      function setErr(field, errId, show) {
+        var errEl = document.getElementById(errId);
+        if (show) {
+          field.classList.add('field-error');
+          errEl.classList.add('visible');
+          valid = false;
+        } else {
+          field.classList.remove('field-error');
+          errEl.classList.remove('visible');
+        }
+      }
+
+      setErr(first, 'err-first', !first.value.trim());
+      setErr(last,  'err-last',  !last.value.trim());
+      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+      setErr(email, 'err-email', !emailOk);
+
+      return valid;
+    }
+
+    // ─── Success modal ────────────────────────────────────────────────────────
+
+    function showSuccessModal() {
+      var svc = getService(state.selectedServiceId);
+      var doc = getDoctor(state.selectedDoctorId);
+      var ref = 'APT-' + Math.floor(100000 + Math.random() * 900000);
+
+      var overlay = document.getElementById('modal-overlay');
+      var body    = overlay.querySelector('.modal-body');
+      while (body.firstChild) body.removeChild(body.firstChild);
+
+      // Checkmark icon via DOM
+      var iconWrap = mk('div', 'confirm-icon');
+      iconWrap.appendChild(buildCheckSvg());
+      body.appendChild(iconWrap);
+
+      // Title
+      body.appendChild(mk('p', 'confirm-modal-title', 'Appointment Confirmed!'));
+
+      // Reference
+      var refPara = mk('p', 'confirm-ref');
+      refPara.appendChild(document.createTextNode('Reference: '));
+      refPara.appendChild(mk('strong', null, ref));
+      body.appendChild(refPara);
+
+      // Summary box
+      var summaryBox = mk('div', 'confirm-summary');
+      [
+        { label: 'Service', value: svc ? svc.name : '-' },
+        { label: 'Doctor',  value: doc ? doc.name : '-' },
+        { label: 'Date',    value: state.selectedDate ? formatDate(state.selectedDate) : '-' },
+        { label: 'Time',    value: state.selectedTime || '-' }
+      ].forEach(function (item) {
+        var row = mk('div', 'confirm-summary-row');
+        row.appendChild(mk('span', 'confirm-summary-label', item.label));
+        row.appendChild(mk('span', 'confirm-summary-value', item.value));
+        summaryBox.appendChild(row);
+      });
+      body.appendChild(summaryBox);
+
+      // Actions
+      var actions = mk('div', 'confirm-modal-actions');
+
+      var bookAgainBtn = mk('button', 'btn-outline', 'Book Another');
+      bookAgainBtn.addEventListener('click', function () {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+        resetWizard();
+      });
+
+      var portalLink = mk('a', 'btn-primary', 'Go to Portal');
+      portalLink.href = 'portal.html';
+
+      actions.appendChild(bookAgainBtn);
+      actions.appendChild(portalLink);
+      body.appendChild(actions);
+
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // ─── Reset ────────────────────────────────────────────────────────────────
+
+    function resetWizard() {
+      state.selectedServiceId = null;
+      state.selectedDoctorId  = null;
+      state.selectedDate      = null;
+      state.selectedTime      = null;
+      state.calYear           = null;
+      state.calMonth          = null;
+
+      ['f-first','f-last','f-email','f-phone','f-notes'].forEach(function (id) {
+        var node = document.getElementById(id);
+        if (node) node.value = '';
+      });
+      ['f-first','f-last','f-email'].forEach(function (id) {
+        var node = document.getElementById(id);
+        if (node) node.classList.remove('field-error');
+      });
+      ['err-first','err-last','err-email'].forEach(function (id) {
+        var node = document.getElementById(id);
+        if (node) node.classList.remove('visible');
+      });
+
+      showStep(1);
+      renderStep1();
+    }
+
+    // ─── Navigation wiring ────────────────────────────────────────────────────
+
+    function wireNav() {
+      document.getElementById('s1-next').addEventListener('click', function () {
+        if (!state.selectedServiceId) return;
+        state.selectedDoctorId = null;
+        showStep(2);
+        renderStep2();
+      });
+
+      document.getElementById('s2-back').addEventListener('click', function () {
+        showStep(1); renderStep1();
+      });
+      document.getElementById('s2-next').addEventListener('click', function () {
+        if (!state.selectedDoctorId) return;
+        showStep(3); renderStep3();
+      });
+
+      document.getElementById('s3-back').addEventListener('click', function () {
+        showStep(2); renderStep2();
+      });
+      document.getElementById('s3-next').addEventListener('click', function () {
+        if (!state.selectedDate || !state.selectedTime) return;
+        showStep(4); renderStep4();
+      });
+
+      document.getElementById('s4-back').addEventListener('click', function () {
+        showStep(3); renderStep3();
+      });
+      document.getElementById('s4-confirm').addEventListener('click', function () {
+        if (!validateStep4()) return;
+        showSuccessModal();
+      });
+
+      document.getElementById('cal-prev').addEventListener('click', function () {
+        state.calMonth--;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+        state.selectedDate = null;
+        state.selectedTime = null;
+        document.getElementById('s3-next').disabled = true;
+        document.getElementById('time-section').style.display = 'none';
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', function () {
+        state.calMonth++;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+        state.selectedDate = null;
+        state.selectedTime = null;
+        document.getElementById('s3-next').disabled = true;
+        document.getElementById('time-section').style.display = 'none';
+        renderCalendar();
+      });
+
+      // Modal close (overlay click + close button)
+      var overlay = document.getElementById('modal-overlay');
+      if (overlay) {
+        overlay.addEventListener('click', function (e) {
+          if (e.target === overlay) {
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
+          }
+        });
+        var closeBtn = overlay.querySelector('.modal-close');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function () {
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
+          });
+        }
+      }
+    }
+
+    // ─── Init ─────────────────────────────────────────────────────────────────
+
+    document.addEventListener('DOMContentLoaded', function () {
+      wireNav();
+      renderStepIndicator();
+      renderStep1();
+
+      // Pre-select doctor from ?doctor=ID URL param
+      setTimeout(function () {
+        var params = window.ROUTER_PARAMS;
+        if (params && params.doctorId) {
+          var doc = getDoctor(params.doctorId);
+          if (doc) {
+            var svcId = (doc.services && doc.services[0]) ? doc.services[0] : null;
+            if (svcId) {
+              state.selectedServiceId = svcId;
+              state.selectedDoctorId  = params.doctorId;
+              showStep(2);
+              renderStep2();
+            }
+          }
+        }
+      }, 0);
+    });
+
+  })();
+  </script>
+</body>
+</html>

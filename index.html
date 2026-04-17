@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evergreen Medical Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+
+  <script src="assets/js/clinic-config.js"></script>
+  <script src="assets/js/theme-engine.js"></script>
+  <script src="assets/js/router.js"></script>
+  <script src="assets/js/components.js"></script>
+
+  <!-- NAV (rendered by components.js) -->
+  <div id="nav-placeholder"></div>
+
+  <!-- ALERT BAR (rendered by components.js) -->
+  <div id="alert-bar-placeholder"></div>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="hero-eyebrow" id="hero-eyebrow"></div>
+      <h1 class="hero-title" id="hero-title"></h1>
+      <p class="hero-subtitle" id="hero-subtitle"></p>
+      <div class="hero-actions">
+        <a href="#appointment" class="btn-primary">
+          Book Appointment
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#about" class="btn-outline">Learn About Us</a>
+      </div>
+      <div class="hero-trust">
+        <div class="hero-trust-avatars" id="hero-avatars" aria-hidden="true"></div>
+        <p class="hero-trust-text" id="hero-trust-text"></p>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-visual-placeholder">
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="95" stroke="#1B4332" stroke-width="1.5" opacity="0.3"/>
+          <circle cx="100" cy="100" r="70" stroke="#1B4332" stroke-width="1" opacity="0.2"/>
+          <path d="M100 40v120M40 100h120" stroke="#1B4332" stroke-width="4" stroke-linecap="round" opacity="0.4"/>
+          <circle cx="100" cy="100" r="18" fill="#1B4332" opacity="0.15"/>
+          <circle cx="100" cy="100" r="8"  fill="#1B4332" opacity="0.3"/>
+        </svg>
+      </div>
+      <div class="hero-badge">
+        <div class="hero-badge-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="hero-badge-text">
+          <strong id="badge-stat-num"></strong>
+          <span id="badge-stat-label"></span>
+        </div>
+      </div>
+      <div class="hero-badge hero-badge-2">
+        <div class="hero-badge-icon">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="hero-badge-text">
+          <strong id="badge-rating-num"></strong>
+          <span id="badge-rating-label"></span>
+        </div>
+      </div>
+      <div class="hero-noise"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid" id="stats-grid"></div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services" id="services">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label reveal">What We Offer</p>
+          <h2 class="section-title reveal reveal-delay-1">Our <em>Specialties</em></h2>
+          <p class="section-desc reveal reveal-delay-2">Comprehensive care across a wide range of medical disciplines — coordinated, all under one roof.</p>
+        </div>
+        <a href="#appointment" class="btn-outline reveal">Schedule a Visit &#x2192;</a>
+      </div>
+      <div class="services-grid" id="services-grid"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-inner">
+        <div class="about-visual reveal" aria-hidden="true">
+          <div class="about-img">
+            <svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="80" stroke="#1B4332" stroke-width="1.5" opacity="0.25"/><path d="M100 40v120M60 80h80M60 120h80" stroke="#1B4332" stroke-width="2" stroke-linecap="round" opacity="0.3"/></svg>
+          </div>
+          <div class="about-img-accent">
+            <div class="about-accent-card">
+              <div class="about-accent-card-num" id="about-year"></div>
+              <div class="about-accent-card-label">Year Established</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="section-label reveal">Our Story</p>
+          <h2 class="section-title reveal reveal-delay-1">Care That <em>Goes Beyond</em> the Clinic</h2>
+          <div id="about-paragraphs"></div>
+          <div class="about-values" id="about-values"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOCTORS -->
+  <section class="doctors" id="doctors">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label reveal">Our People</p>
+          <h2 class="section-title reveal reveal-delay-1">Meet the <em>Physicians</em></h2>
+          <p class="section-desc reveal reveal-delay-2">Experienced, board-certified doctors who are as skilled at listening as they are at diagnosing.</p>
+        </div>
+      </div>
+      <div class="doctors-grid" id="doctors-grid"></div>
+    </div>
+  </section>
+
+  <!-- APPOINTMENT BOOKING -->
+  <section class="appointment" id="appointment">
+    <div class="container">
+      <div class="appointment-inner">
+        <div>
+          <p class="section-label reveal">Book a Visit</p>
+          <h2 class="section-title reveal reveal-delay-1">Ready to <em>Prioritize</em><br>Your Health?</h2>
+          <p class="appointment-info-tagline reveal reveal-delay-2">Taking the first step toward better health is easier than you think.</p>
+          <div class="appointment-features reveal reveal-delay-3" id="appt-features"></div>
+        </div>
+        <div class="appointment-form reveal reveal-delay-2">
+          <form id="appointment-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-first">First Name</label>
+                <input type="text" id="f-first" name="first" placeholder="Jane" required autocomplete="given-name" />
+              </div>
+              <div class="form-group">
+                <label for="f-last">Last Name</label>
+                <input type="text" id="f-last" name="last" placeholder="Smith" required autocomplete="family-name" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-email">Email Address</label>
+                <input type="email" id="f-email" name="email" placeholder="jane@email.com" required autocomplete="email" />
+              </div>
+              <div class="form-group">
+                <label for="f-phone">Phone Number</label>
+                <input type="tel" id="f-phone" name="phone" placeholder="+1 (555) 000-0000" autocomplete="tel" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="f-service">Specialty Required</label>
+                <select id="f-service" name="service">
+                  <option value="">Select a specialty&hellip;</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="f-date">Preferred Date</label>
+                <input type="date" id="f-date" name="date" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="f-notes">Additional Notes</label>
+              <textarea id="f-notes" name="notes" placeholder="Briefly describe your concern or any relevant history&hellip;"></textarea>
+            </div>
+            <button type="submit" class="form-submit">Request Appointment &#x2192;</button>
+            <p class="form-note">We&rsquo;ll confirm your appointment within one business day.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label reveal">Patient Stories</p>
+          <h2 class="section-title reveal reveal-delay-1">Trusted by <em>Thousands</em></h2>
+        </div>
+      </div>
+      <div class="testimonials-grid" id="testimonials-grid"></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <div class="faq-inner">
+        <div>
+          <p class="section-label reveal">Common Questions</p>
+          <h2 class="section-title reveal reveal-delay-1">Frequently<br><em>Asked</em></h2>
+          <p class="section-desc reveal reveal-delay-2">Can&rsquo;t find the answer you&rsquo;re looking for? Our team is always happy to help.</p>
+          <div style="margin-top:2rem" class="reveal reveal-delay-3">
+            <a href="#contact" class="btn-primary" style="display:inline-flex">Contact Us &#x2192;</a>
+          </div>
+        </div>
+        <div class="faq-list reveal reveal-delay-1" id="faq-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSURANCE -->
+  <section class="insurance">
+    <div class="container">
+      <div class="insurance-inner">
+        <p class="insurance-label">Accepted Insurance</p>
+        <div class="insurance-logos" id="insurance-logos"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-label reveal">Find Us</p>
+          <h2 class="section-title reveal reveal-delay-1">Get in <em>Touch</em></h2>
+        </div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-map reveal" aria-hidden="true">
+          <svg viewBox="0 0 200 200" fill="none"><path d="M100 20c-30 0-55 25-55 55 0 40 55 105 55 105s55-65 55-105c0-30-25-55-55-55z" stroke="#1B4332" stroke-width="2.5" opacity="0.5"/><circle cx="100" cy="75" r="14" stroke="#1B4332" stroke-width="2" opacity="0.5"/></svg>
+          <div class="contact-map-label" id="contact-city"></div>
+        </div>
+        <div class="contact-info-block reveal reveal-delay-1">
+          <div>
+            <p class="contact-info-label">Address</p>
+            <p class="contact-info-value" id="contact-address"></p>
+          </div>
+          <div>
+            <p class="contact-info-label">Phone</p>
+            <p class="contact-info-value"><a id="contact-phone" href="#"></a></p>
+          </div>
+          <div>
+            <p class="contact-info-label">Email</p>
+            <p class="contact-info-value"><a id="contact-email" href="#"></a></p>
+          </div>
+        </div>
+        <div class="contact-info-block reveal reveal-delay-2">
+          <div>
+            <p class="contact-info-label">Office Hours</p>
+            <div id="contact-hours"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER (rendered by components.js) -->
+  <div id="footer-placeholder"></div>
+
+  <!-- ============================================================
+       RENDER SCRIPT
+       Populates all sections from CLINIC_CONFIG.
+       Uses textContent/setAttribute/createElement for XSS safety.
+       ============================================================ -->
+  <script>
+    /* ---- Icon SVG paths (developer-controlled, not user data) ---- */
+    const ICONS = {
+      heart:    'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
+      activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
+      star:     'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2',
+      droplet:  'M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z',
+      zap:      'M13 2 3 14h9l-1 8 10-12h-9l1-8z',
+      cloud:    'M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z',
+      eye:      'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+      brain:    'M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.49-4.23A3 3 0 0 1 5 12a3 3 0 0 1 .5-1.66A2.5 2.5 0 0 1 9.5 2zm5 0a2.5 2.5 0 0 1 4 2.84 2.5 2.5 0 0 1-1.49 4.23A3 3 0 0 1 19 12a3 3 0 0 1-.5 1.66 2.5 2.5 0 0 1-1.46 4.28 2.5 2.5 0 0 1-4.96.46v-15A2.5 2.5 0 0 1 14.5 2z',
+    };
+
+    /* ---- Safe DOM helpers (no innerHTML with user data) ---- */
+    function el(tag, cls) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      return e;
+    }
+    function txt(node, text) { node.textContent = text; return node; }
+    function setAttr(node, attr, val) { node.setAttribute(attr, val); return node; }
+
+    function makeSvgIcon(iconKey) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.6');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', ICONS[iconKey] || ICONS.heart);
+      svg.appendChild(path);
+      return svg;
+    }
+
+    function appendTo(parentId, child) {
+      document.getElementById(parentId).appendChild(child);
+    }
+
+    /* ---- Hero ---- */
+    txt(document.getElementById('hero-eyebrow'), 'Welcome to ' + CLINIC_CONFIG.shortName);
+    const heroTitle = document.getElementById('hero-title');
+    const titleSpan1 = document.createElement('span');
+    txt(titleSpan1, CLINIC_CONFIG.taglineL1);
+    const titleBr = document.createElement('br');
+    const titleEm = document.createElement('em');
+    txt(titleEm, CLINIC_CONFIG.taglineL2);
+    heroTitle.appendChild(titleSpan1);
+    heroTitle.appendChild(titleBr);
+    heroTitle.appendChild(titleEm);
+
+    txt(document.getElementById('hero-subtitle'), CLINIC_CONFIG.subtitle);
+
+    // Trust avatars
+    const initials = ['RK','MT','PL','SB'];
+    const colors   = ['#1B4332','#2D6A4F','#40916C','#52B788'];
+    initials.forEach((init, i) => {
+      const s = el('span');
+      s.style.background = colors[i];
+      txt(s, init);
+      document.getElementById('hero-avatars').appendChild(s);
+    });
+    const trustEl = document.getElementById('hero-trust-text');
+    const strong = el('strong');
+    txt(strong, CLINIC_CONFIG.stats[0].num + ' patients');
+    trustEl.appendChild(strong);
+    trustEl.appendChild(document.createTextNode(' trust us for their care'));
+
+    // Hero badges
+    if (CLINIC_CONFIG.stats[0]) {
+      txt(document.getElementById('badge-stat-num'), CLINIC_CONFIG.stats[0].num);
+      txt(document.getElementById('badge-stat-label'), CLINIC_CONFIG.stats[0].label);
+    }
+    if (CLINIC_CONFIG.stats[1]) {
+      txt(document.getElementById('badge-rating-num'), CLINIC_CONFIG.stats[1].num);
+      txt(document.getElementById('badge-rating-label'), CLINIC_CONFIG.stats[1].label);
+    }
+
+    /* ---- Stats ---- */
+    CLINIC_CONFIG.stats.forEach((s, i) => {
+      const item = el('div', 'stat-item reveal');
+      item.style.transitionDelay = (i * 0.1) + 's';
+      const numDiv = el('div', 'stat-number');
+      const numSpan = el('span', 'stat-accent');
+      txt(numSpan, s.num);
+      numDiv.appendChild(numSpan);
+      const labelDiv = el('div', 'stat-label');
+      txt(labelDiv, s.label);
+      item.appendChild(numDiv);
+      item.appendChild(labelDiv);
+      document.getElementById('stats-grid').appendChild(item);
+    });
+
+    /* ---- Services ---- */
+    const servicesSel = document.getElementById('f-service');
+    CLINIC_CONFIG.services.forEach((s, i) => {
+      // Card
+      const card = el('div', 'service-card reveal');
+      card.style.transitionDelay = ((i % 3) * 0.1) + 's';
+      const iconWrap = el('div', 'service-icon');
+      iconWrap.appendChild(makeSvgIcon(s.icon));
+      const name = el('div', 'service-name'); txt(name, s.name);
+      const desc = el('div', 'service-desc'); txt(desc, s.shortDesc || s.description);
+      const link = el('a', 'service-link');
+      link.href = '#appointment';
+      txt(link, 'Learn more \u2192');
+      card.appendChild(iconWrap);
+      card.appendChild(name);
+      card.appendChild(desc);
+      card.appendChild(link);
+      document.getElementById('services-grid').appendChild(card);
+
+      // Dropdown option
+      const opt = document.createElement('option');
+      opt.value = s.name; txt(opt, s.name);
+      servicesSel.appendChild(opt);
+    });
+
+    /* ---- About ---- */
+    const VALUE_ICON_MAP = {
+      handshake:  '\uD83E\uDD1D',
+      microscope: '\uD83D\uDD2C',
+      leaf:       '\uD83C\uDF3F',
+      message:    '\uD83D\uDCAC',
+    };
+
+    txt(document.getElementById('about-year'), CLINIC_CONFIG.established);
+    CLINIC_CONFIG.about.forEach((p, i) => {
+      const para = el('p', 'section-desc reveal reveal-delay-' + (i + 2));
+      para.style.marginTop = '1rem';
+      txt(para, p);
+      document.getElementById('about-paragraphs').appendChild(para);
+    });
+    CLINIC_CONFIG.values.forEach((v, i) => {
+      const box = el('div', 'about-value reveal');
+      box.style.transitionDelay = (i * 0.1) + 's';
+      const icon = el('div', 'about-value-icon');
+      txt(icon, VALUE_ICON_MAP[v.icon] || v.icon);
+      const title = el('div', 'about-value-title'); txt(title, v.title);
+      const desc = el('div', 'about-value-desc'); txt(desc, v.desc);
+      box.appendChild(icon); box.appendChild(title); box.appendChild(desc);
+      document.getElementById('about-values').appendChild(box);
+    });
+
+    /* ---- Doctors ---- */
+    CLINIC_CONFIG.doctors.forEach((d, i) => {
+      const card = el('div', 'doctor-card reveal');
+      card.style.transitionDelay = (i * 0.1) + 's';
+
+      const photo = el('div', 'doctor-photo');
+      const silhouette = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      silhouette.setAttribute('viewBox', '0 0 100 120');
+      silhouette.setAttribute('fill', 'none');
+      silhouette.setAttribute('aria-hidden', 'true');
+      const c1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c1.setAttribute('cx','50'); c1.setAttribute('cy','38'); c1.setAttribute('r','22');
+      c1.setAttribute('stroke','#1B4332'); c1.setAttribute('stroke-width','1.5'); c1.setAttribute('opacity','0.3');
+      const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p1.setAttribute('d','M10 120c0-22 18-40 40-40s40 18 40 40');
+      p1.setAttribute('stroke','#1B4332'); p1.setAttribute('stroke-width','1.5'); p1.setAttribute('opacity','0.3');
+      p1.setAttribute('stroke-linecap','round');
+      silhouette.appendChild(c1); silhouette.appendChild(p1);
+      const initDiv = el('div', 'doctor-photo-initials'); txt(initDiv, d.initials);
+      photo.appendChild(silhouette); photo.appendChild(initDiv);
+
+      const info = el('div', 'doctor-info');
+      const spec = el('div', 'doctor-specialty'); txt(spec, d.specialty);
+      const name = el('div', 'doctor-name'); txt(name, d.name);
+      const bio  = el('div', 'doctor-bio');  txt(bio, d.bio);
+      info.appendChild(spec); info.appendChild(name); info.appendChild(bio);
+
+      card.appendChild(photo); card.appendChild(info);
+      document.getElementById('doctors-grid').appendChild(card);
+    });
+
+    /* ---- Appointment features ---- */
+    ['Same-day appointments available', 'Online and in-person options', 'Confirmation within one business day', 'Insurance verification handled'].forEach(f => {
+      const feat = el('div', 'appointment-feature');
+      const dot = el('div', 'appointment-feature-dot');
+      const span = el('span'); txt(span, f);
+      feat.appendChild(dot); feat.appendChild(span);
+      document.getElementById('appt-features').appendChild(feat);
+    });
+    document.getElementById('f-date').min = new Date().toISOString().split('T')[0];
+
+    /* ---- Testimonials ---- */
+    CLINIC_CONFIG.testimonials.forEach((t, i) => {
+      const card = el('div', 'testimonial-card reveal');
+      card.style.transitionDelay = (i * 0.12) + 's';
+
+      const stars = el('div', 'testimonial-stars');
+      txt(stars, '\u2605'.repeat(t.stars) + '\u2606'.repeat(5 - t.stars));
+
+      const quote = el('div', 'testimonial-quote');
+      const openQ = document.createTextNode('\u201C');
+      const closeQ = document.createTextNode('\u201D');
+      quote.appendChild(openQ);
+      quote.appendChild(document.createTextNode(t.quote));
+      quote.appendChild(closeQ);
+
+      const author = el('div', 'testimonial-author');
+      const avatar = el('div', 'testimonial-avatar');
+      const initParts = t.author.split(' ');
+      txt(avatar, initParts.map(w => w[0]).join(''));
+      const authorInfo = el('div');
+      const authorName = el('div', 'testimonial-author-name'); txt(authorName, t.author);
+      const authorRole = el('div', 'testimonial-author-role'); txt(authorRole, t.role);
+      authorInfo.appendChild(authorName); authorInfo.appendChild(authorRole);
+      author.appendChild(avatar); author.appendChild(authorInfo);
+
+      card.appendChild(stars); card.appendChild(quote); card.appendChild(author);
+      document.getElementById('testimonials-grid').appendChild(card);
+    });
+
+    /* ---- FAQ ---- */
+    CLINIC_CONFIG.faqs.forEach((f, i) => {
+      const item = el('div', 'faq-item reveal reveal-delay-' + Math.min(i, 4));
+
+      const btn = el('button', 'faq-question');
+      btn.type = 'button';
+      const qSpan = el('span'); txt(qSpan, f.question);
+      const icon = el('span', 'faq-question-icon'); txt(icon, '+');
+      btn.appendChild(qSpan); btn.appendChild(icon);
+
+      const answer = el('div', 'faq-answer');
+      const ansP = el('p'); txt(ansP, f.answer);
+      answer.appendChild(ansP);
+
+      btn.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          openItem.classList.remove('open');
+          openItem.querySelector('.faq-answer').classList.remove('open');
+        });
+        if (!isOpen) { item.classList.add('open'); answer.classList.add('open'); }
+      });
+
+      item.appendChild(btn); item.appendChild(answer);
+      document.getElementById('faq-list').appendChild(item);
+    });
+
+    /* ---- Insurance ---- */
+    CLINIC_CONFIG.insurance.forEach(name => {
+      const span = el('span', 'insurance-logo'); txt(span, name);
+      document.getElementById('insurance-logos').appendChild(span);
+    });
+
+    /* ---- Contact ---- */
+    txt(document.getElementById('contact-city'), CLINIC_CONFIG.city);
+
+    const addrEl = document.getElementById('contact-address');
+    addrEl.appendChild(document.createTextNode(CLINIC_CONFIG.address));
+    addrEl.appendChild(document.createElement('br'));
+    addrEl.appendChild(document.createTextNode(CLINIC_CONFIG.city));
+
+    const phoneA = document.getElementById('contact-phone');
+    txt(phoneA, CLINIC_CONFIG.phone);
+    phoneA.href = 'tel:' + CLINIC_CONFIG.phone.replace(/\D/g, '');
+
+    const emailA = document.getElementById('contact-email');
+    txt(emailA, CLINIC_CONFIG.email);
+    emailA.href = 'mailto:' + CLINIC_CONFIG.email;
+
+    CLINIC_CONFIG.hours.forEach(h => {
+      const row = el('div', 'contact-hour-row');
+      const day = el('span', 'contact-hour-day'); txt(day, h.day);
+      const time = el('span', 'contact-hour-time'); txt(time, h.time);
+      row.appendChild(day); row.appendChild(time);
+      document.getElementById('contact-hours').appendChild(row);
+    });
+
+    /* ---- Appointment form submission ---- */
+    document.getElementById('appointment-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (window.TOAST) {
+        window.TOAST.show('\u2713 Appointment request sent! We\u2019ll confirm within one business day.');
+      }
+      e.target.reset();
+    });
+
+    /* ---- Scroll reveal via IntersectionObserver ---- */
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ---- Page title ---- */
+    document.title = CLINIC_CONFIG.name + ' \u2014 Compassionate Care';
+  </script>
+</body>
+</html>

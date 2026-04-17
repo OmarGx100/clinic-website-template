@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Evergreen Medical Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { margin: 0; }
+    .admin-sidebar-header { padding: 1.5rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .admin-sidebar-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: #fff; }
+    .admin-sidebar-sub { font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.1rem; }
+    .admin-sidebar-toggle { display: none; position: fixed; top: 1rem; left: 1rem; z-index: 200; background: var(--primary); border: none; border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; color: #fff; cursor: pointer; font-size: 1rem; }
+    .admin-week-nav { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+    .calendar-week-grid { display: grid; grid-template-columns: 60px repeat(7, 1fr); border: 1.5px solid var(--border); border-radius: var(--radius-md); overflow: hidden; font-size: 0.75rem; }
+    .cal-col-header { background: var(--surface); padding: 0.5rem; text-align: center; font-weight: 500; color: var(--text-muted); border-bottom: 1.5px solid var(--border); }
+    .cal-time-label { background: var(--surface); padding: 0.25rem 0.5rem; color: var(--text-light); font-size: 0.7rem; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; }
+    .cal-cell { border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); min-height: 28px; position: relative; }
+    .apt-block { position: absolute; inset: 1px; border-radius: 3px; padding: 2px 4px; font-size: 0.68rem; font-weight: 500; color: #fff; overflow: hidden; cursor: pointer; line-height: 1.3; }
+    .apt-1 { background: #1B4332; } .apt-2 { background: #2D6A4F; } .apt-3 { background: #C9A96E; color: #333; }
+    .apt-4 { background: #40916C; } .apt-5 { background: #74C69D; color: #333; } .apt-6 { background: #95D5B2; color: #333; }
+    .search-bar { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .search-input { flex: 1; padding: 0.6rem 1rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.875rem; outline: none; background: var(--surface); color: var(--text); }
+    .search-input:focus { border-color: var(--primary); }
+    .faq-row { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: var(--surface); border-radius: var(--radius-sm); border: 1.5px solid var(--border); margin-bottom: 0.5rem; cursor: grab; }
+    .faq-drag-handle { color: var(--text-light); font-size: 1rem; flex-shrink: 0; padding-top: 0.1rem; cursor: grab; }
+    .faq-text { flex: 1; min-width: 0; }
+    .faq-question { font-size: 0.875rem; font-weight: 500; color: var(--text); }
+    .faq-answer-preview { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toggle-switch { position: relative; display: inline-flex; align-items: center; gap: 0.75rem; cursor: pointer; }
+    .toggle-switch input[type="checkbox"] { display: none; }
+    .toggle-track { width: 44px; height: 24px; background: var(--border); border-radius: 12px; transition: background 0.2s; position: relative; }
+    .toggle-switch input:checked + .toggle-track { background: var(--primary); }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+    .toggle-switch input:checked + .toggle-track .toggle-thumb { transform: translateX(20px); }
+    .theme-grid { display: grid; grid-template-columns: 340px 1fr; gap: 2rem; }
+    .color-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .color-row label { font-size: 0.85rem; color: var(--text-muted); }
+    .hours-row { display: grid; grid-template-columns: 120px auto 1fr 1fr; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+    .hours-row:last-child { border-bottom: none; }
+    .panel-actions { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; }
+    .dashboard-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+    .modal-form-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+    .checkbox-label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--text-muted); cursor: pointer; }
+    .checkbox-label input { cursor: pointer; accent-color: var(--primary); }
+    .logo-preview { width: 80px; height: 80px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg); margin-top: 0.5rem; }
+    .logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .patient-detail-section { margin-top: 1.25rem; }
+    .patient-detail-section h3 { font-size: 0.78rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .visit-entry { padding: 0.75rem; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 0.5rem; font-size: 0.82rem; }
+    .visit-entry-date { font-weight: 500; color: var(--primary); margin-bottom: 0.25rem; }
+    .doc-entry { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 0.5rem; font-size: 0.82rem; }
+    .doc-entry-name { font-weight: 500; color: var(--text); }
+    .doc-entry-meta { color: var(--text-muted); font-size: 0.75rem; }
+    .border-radius-opts { display: flex; gap: 1rem; }
+    .border-radius-opts label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; }
+    .color-row input[type="color"] { width: 44px; height: 32px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 2px; cursor: pointer; background: var(--surface); }
+    .apt-detail-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+    .apt-detail-row:last-child { border-bottom: none; }
+    .apt-detail-label { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .apt-detail-value { color: var(--text); font-weight: 500; }
+    @media (max-width: 1024px) {
+      .admin-sidebar { width: 64px; }
+      .admin-nav-item span:not(.admin-nav-icon) { display: none; }
+      .admin-main { margin-left: 64px; }
+      .admin-sidebar-header { display: none; }
+      .admin-sidebar-toggle { display: block; }
+      .theme-grid { grid-template-columns: 1fr; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .hours-row { grid-template-columns: 100px auto 1fr; }
+      .hours-row .hours-close-input { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <script src="assets/js/clinic-config.js"></script>
+  <script src="assets/js/theme-engine.js"></script>
+  <!-- NOTE: No router.js or components.js — admin has its own layout -->
+
+  <button class="admin-sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">&#9776;</button>
+
+  <div class="admin-layout">
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <div class="admin-sidebar-title" id="sidebar-clinic-name">Evergreen Medical</div>
+        <div class="admin-sidebar-sub">Admin Panel</div>
+      </div>
+      <nav class="admin-nav" role="navigation" aria-label="Admin navigation">
+        <button class="admin-nav-item active" data-panel="panel-dashboard" onclick="showPanel('panel-dashboard')">
+          <span class="admin-nav-icon">&#128202;</span><span>Dashboard</span>
+        </button>
+        <button class="admin-nav-item" data-panel="panel-theme" onclick="showPanel('panel-theme')">
+          <span class="admin-nav-icon">&#127912;</span><span>Theme Editor</span>
+        </button>
+        <button class="admin-nav-item" data-panel="panel-services" onclick="showPanel('panel-services')">
+          <span class="admin-nav-icon">&#129658;</span><span>Services</span>
+        </button>
+        <button class="admin-nav-item" data-panel="panel-doctors" onclick="showPanel('panel-doctors')">
+          <span class="admin-nav-icon">&#128105;&#8205;&#9877;&#65039;</span><span>Doctors</span>
+        </button>
+        <button class="admin-nav-item" data-panel="panel-appointments" onclick="showPanel('panel-appointments')">
+          <span class="admin-nav-icon">&#128197;</span><span>Appointments</span>
+        </button>
+        <button class="admin-nav-item" data-panel="panel-patients" onclick="showPanel('panel-patients')">
+          <span class="admin-nav-icon">&#128101;</span><span>Patients</span>
+        </button>
+        <button class="admin-nav-item" data-panel="panel-faq" onclick="showPanel('panel-faq')">
+          <span class="admin-nav-icon">&#10067;</span><span>FAQ</span>
+        </button>
+        <button class="admin-nav-item" data-panel="panel-settings" onclick="showPanel('panel-settings')">
+          <span class="admin-nav-icon">&#9881;&#65039;</span><span>Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- ── Main content ────────────────────────────────────────── -->
+    <main class="admin-main" id="admin-main">
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 1 — DASHBOARD
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel active" id="panel-dashboard">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <p>Welcome back. Here's what's happening at the clinic today.</p>
+        </div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-title">Appointments by Month</div>
+            <canvas id="chart-appointments" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:0.75rem;">Recent Appointments</div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 2 — THEME EDITOR
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel" id="panel-theme">
+        <div class="page-header">
+          <h1>Theme Editor</h1>
+          <p>Customise colours, fonts, and branding. Click "Apply &amp; Preview" to see changes.</p>
+        </div>
+        <div class="theme-grid">
+          <!-- Controls -->
+          <div>
+            <div class="card">
+              <div class="card-title">Colours</div>
+              <div class="color-row">
+                <label for="tc-primary">Primary Color</label>
+                <input type="color" id="tc-primary" value="#1B4332">
+              </div>
+              <div class="color-row">
+                <label for="tc-accent">Accent Color</label>
+                <input type="color" id="tc-accent" value="#C9A96E">
+              </div>
+              <div class="color-row">
+                <label for="tc-bg">Background Color</label>
+                <input type="color" id="tc-bg" value="#FAF7F2">
+              </div>
+              <div class="color-row">
+                <label for="tc-text">Text Color</label>
+                <input type="color" id="tc-text" value="#1C1C1C">
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Font Pairing</div>
+              <div class="form-group" style="margin-bottom:0;">
+                <select id="tc-font" style="background:var(--bg);font-family:inherit;font-size:0.9rem;color:var(--text);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem 1rem;width:100%;outline:none;">
+                  <option value="cormorant-dm">Cormorant + DM Sans</option>
+                  <option value="playfair-lato">Playfair Display + Lato</option>
+                  <option value="merriweather-source">Merriweather + Source Sans</option>
+                  <option value="garamond-open">EB Garamond + Open Sans</option>
+                </select>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Logo</div>
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label for="tc-logo">Upload Logo (image)</label>
+                <input type="file" id="tc-logo" accept="image/*">
+              </div>
+              <div class="logo-preview" id="logo-preview-box">
+                <span id="logo-placeholder-txt" style="font-size:0.72rem;color:var(--text-light);">Preview</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Border Radius</div>
+              <div class="border-radius-opts">
+                <label><input type="radio" name="tc-radius" value="rounded" checked> Rounded</label>
+                <label><input type="radio" name="tc-radius" value="sharp"> Sharp</label>
+                <label><input type="radio" name="tc-radius" value="pill"> Pill</label>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Terminology</div>
+              <div class="form-group">
+                <label for="tc-patients-label">Patients label</label>
+                <input type="text" id="tc-patients-label" value="Patients" style="font-family:inherit;font-size:0.9rem;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem 1rem;width:100%;outline:none;">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="tc-doctors-label">Doctors label</label>
+                <input type="text" id="tc-doctors-label" value="Doctors" style="font-family:inherit;font-size:0.9rem;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem 1rem;width:100%;outline:none;">
+              </div>
+            </div>
+            <div style="display:flex;gap:1rem;margin-top:0.5rem;">
+              <button class="btn-primary" onclick="applyTheme()" style="flex:1;">Apply &amp; Preview</button>
+              <button class="btn-outline" onclick="resetTheme()" style="flex:1;">Reset to Default</button>
+            </div>
+          </div>
+          <!-- Preview iframe -->
+          <div>
+            <div class="card-title" style="margin-bottom:0.75rem;">Live Preview</div>
+            <iframe id="theme-preview" src="index.html" style="width:100%;height:600px;border:1.5px solid var(--border);border-radius:var(--radius-md);" title="Theme preview"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 3 — SERVICES
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel" id="panel-services">
+        <div class="page-header">
+          <h1>Services</h1>
+          <p>Manage the services offered at the clinic.</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn-primary" onclick="openAddService()">+ Add Service</button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Duration</th>
+                <th>Price Range</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="services-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 4 — DOCTORS
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel" id="panel-doctors">
+        <div class="page-header">
+          <h1>Doctors</h1>
+          <p>Manage physician profiles and availability.</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn-primary" onclick="openAddDoctor()">+ Add Doctor</button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Specialty</th>
+                <th>Working Days</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="doctors-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 5 — APPOINTMENTS CALENDAR
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel" id="panel-appointments">
+        <div class="page-header">
+          <h1>Appointments</h1>
+          <p>Weekly calendar view of all scheduled appointments.</p>
+        </div>
+        <div class="admin-week-nav">
+          <button class="btn-outline" onclick="shiftWeek(-1)">&#8592; Previous week</button>
+          <span id="week-range-label" style="font-size:0.9rem;color:var(--text-muted);flex:1;text-align:center;"></span>
+          <button class="btn-outline" onclick="shiftWeek(1)">Next week &#8594;</button>
+        </div>
+        <div id="calendar-container"></div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 6 — PATIENTS
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel" id="panel-patients">
+        <div class="page-header">
+          <h1>Patient Records</h1>
+          <p>Search and manage patient information.</p>
+        </div>
+        <div class="search-bar">
+          <input type="search" class="search-input" id="patient-search" placeholder="Search patients by name&#8230;" oninput="filterPatients(this.value)">
+          <button class="btn-primary" onclick="openAddPatient()">+ Add Patient</button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>DOB</th>
+                <th>Last Visit</th>
+                <th>Doctor</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="patients-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 7 — FAQ MANAGER
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel" id="panel-faq">
+        <div class="page-header">
+          <h1>FAQ Manager</h1>
+          <p>Edit, reorder, and manage frequently asked questions.</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn-primary" onclick="openAddFaq()">+ Add FAQ</button>
+        </div>
+        <div id="faq-list"></div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           PANEL 8 — SETTINGS
+      ══════════════════════════════════════════════════════════════ -->
+      <section class="admin-panel" id="panel-settings">
+        <div class="page-header">
+          <h1>Settings</h1>
+          <p>Clinic information, opening hours, and alert configuration.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="font-size:1rem;font-family:var(--font-display);color:var(--primary-dark);margin-bottom:1.25rem;">Clinic Information</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="s-name">Clinic Name</label>
+              <input type="text" id="s-name">
+            </div>
+            <div class="form-group">
+              <label for="s-tagline">Tagline</label>
+              <input type="text" id="s-tagline">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="s-address">Address</label>
+            <input type="text" id="s-address">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="s-phone">Phone</label>
+              <input type="text" id="s-phone">
+            </div>
+            <div class="form-group">
+              <label for="s-email">Email</label>
+              <input type="email" id="s-email">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="font-size:1rem;font-family:var(--font-display);color:var(--primary-dark);margin-bottom:1.25rem;">Opening Hours</div>
+          <div id="hours-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="font-size:1rem;font-family:var(--font-display);color:var(--primary-dark);margin-bottom:1.25rem;">Emergency Alert Bar</div>
+          <div class="form-group">
+            <label>Alert Status</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="s-alert-visible">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span style="font-size:0.85rem;color:var(--text-muted);">Show alert bar on all pages</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="s-alert-msg">Alert Message</label>
+            <textarea id="s-alert-msg" rows="3" style="font-family:inherit;font-size:0.9rem;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem 1rem;width:100%;outline:none;resize:vertical;"></textarea>
+          </div>
+          <button class="btn-primary" onclick="saveAlertSettings()">Save Alert Settings</button>
+          <p style="font-size:0.78rem;color:var(--text-light);margin-top:0.75rem;">Changes will appear on all pages immediately.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ── Modal overlay ──────────────────────────────────────────── -->
+  <div id="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" aria-label="Close" onclick="ADMIN_MODAL.close()">&#x2715;</button>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ── Toast ──────────────────────────────────────────────────── -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  /* ================================================================
+     ADMIN.JS
+  ================================================================ */
+
+  /* ── HELPERS ─────────────────────────────────────────────────── */
+  function clearEl(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function makeBadge(status) {
+    var el = document.createElement('span');
+    el.className = 'badge';
+    var map = { confirmed:'badge-green', pending:'badge-amber', cancelled:'badge-red', active:'badge-green', inactive:'badge-gray' };
+    el.classList.add(map[status] || 'badge-gray');
+    el.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+    return el;
+  }
+
+  function makeInput(type, id, value, extraStyle) {
+    var inp = document.createElement('input');
+    inp.type = type; inp.id = id; inp.value = value || '';
+    if (extraStyle) inp.style.cssText = extraStyle;
+    return inp;
+  }
+
+  function makeFormGroup(labelText, inputEl) {
+    var g = document.createElement('div'); g.className = 'form-group';
+    var l = document.createElement('label'); l.setAttribute('for', inputEl.id); l.textContent = labelText;
+    g.appendChild(l); g.appendChild(inputEl); return g;
+  }
+
+  var INPUT_STYLE = 'font-family:inherit;font-size:0.9rem;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.75rem 1rem;width:100%;outline:none;';
+  var TEXTAREA_STYLE = INPUT_STYLE + 'resize:vertical;';
+  var SELECT_STYLE   = INPUT_STYLE;
+
+  /* ── MODAL ────────────────────────────────────────────────────── */
+  var ADMIN_MODAL = {
+    open: function(title, bodyNode) {
+      var overlay = document.getElementById('modal-overlay');
+      var modalBody = overlay.querySelector('.modal-body');
+      clearEl(modalBody);
+      var titleEl = document.createElement('h2');
+      titleEl.className = 'modal-title';
+      titleEl.textContent = title;
+      modalBody.appendChild(titleEl);
+      modalBody.appendChild(bodyNode);
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    },
+    close: function() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  };
+
+  /* ── TOAST ────────────────────────────────────────────────────── */
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3500);
+  }
+
+  /* ── PANEL NAVIGATION ────────────────────────────────────────── */
+  var chartAppointmentsInstance = null;
+
+  function showPanel(id) {
+    document.querySelectorAll('.admin-panel').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.admin-nav-item').forEach(function(n) { n.classList.remove('active'); });
+    var panel = document.getElementById(id);
+    if (panel) panel.classList.add('active');
+    var btn = document.querySelector('[data-panel="' + id + '"]');
+    if (btn) btn.classList.add('active');
+    if (id === 'panel-dashboard')    initDashboard();
+    if (id === 'panel-appointments') renderCalendar();
+    if (id === 'panel-settings')     prefillSettings();
+  }
+
+  /* ── SIDEBAR TOGGLE ──────────────────────────────────────────── */
+  document.getElementById('sidebar-toggle').addEventListener('click', function() {
+    var sidebar = document.getElementById('admin-sidebar');
+    var main    = document.getElementById('admin-main');
+    var collapsed = sidebar.classList.toggle('collapsed');
+    main.style.marginLeft = collapsed ? '64px' : '240px';
+    sidebar.querySelectorAll('.admin-nav-item span:not(.admin-nav-icon)').forEach(function(s) {
+      s.style.display = collapsed ? 'none' : '';
+    });
+    var hdr = sidebar.querySelector('.admin-sidebar-header');
+    if (hdr) hdr.style.display = collapsed ? 'none' : '';
+  });
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 1 — DASHBOARD
+  ═════════════════════════════════════════════════════════════ */
+  function initDashboard() {
+    renderKpis();
+    renderDashRecent();
+    renderAppointmentsChart();
+  }
+
+  function renderKpis() {
+    var grid = document.getElementById('kpi-grid');
+    if (!grid || grid.dataset.rendered) return;
+    grid.dataset.rendered = '1';
+    var kpis = [
+      { label:'Total Patients',         value:'12,847', trend:'+8% this month' },
+      { label:'Appointments This Week', value:'142',    trend:'+12% vs last week' },
+      { label:'Monthly Revenue',        value:'$48,320',trend:'Placeholder' },
+      { label:'Satisfaction Score',     value:'98%',    trend:'Unchanged' }
+    ];
+    kpis.forEach(function(k) {
+      var card  = document.createElement('div'); card.className = 'kpi-card';
+      var lbl   = document.createElement('div'); lbl.className  = 'kpi-label';  lbl.textContent  = k.label;
+      var val   = document.createElement('div'); val.className  = 'kpi-value';  val.textContent  = k.value;
+      var trend = document.createElement('div'); trend.className= 'kpi-trend';  trend.textContent= k.trend;
+      card.appendChild(lbl); card.appendChild(val); card.appendChild(trend);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderDashRecent() {
+    var tbody = document.getElementById('dash-recent-body');
+    if (!tbody || tbody.dataset.rendered) return;
+    tbody.dataset.rendered = '1';
+    CLINIC_CONFIG._demo.adminAppointments.slice(0, 5).forEach(function(a) {
+      var tr   = document.createElement('tr');
+      var tdP  = document.createElement('td'); tdP.textContent  = a.patient;
+      var tdD  = document.createElement('td'); tdD.textContent  = a.doctor;
+      var tdDt = document.createElement('td'); tdDt.textContent = a.date;
+      var tdS  = document.createElement('td'); tdS.appendChild(makeBadge(a.status));
+      tr.appendChild(tdP); tr.appendChild(tdD); tr.appendChild(tdDt); tr.appendChild(tdS);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAppointmentsChart() {
+    if (chartAppointmentsInstance) return;
+    var ctx = document.getElementById('chart-appointments');
+    if (!ctx) return;
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    chartAppointmentsInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [{ label:'Appointments', data: CLINIC_CONFIG._demo.monthlyAppointments, backgroundColor:'rgba(27,67,50,0.75)', borderRadius: 4 }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color:'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } }
+      }
+    });
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 2 — THEME EDITOR
+  ═════════════════════════════════════════════════════════════ */
+  (function loadSavedTheme() {
+    var saved = localStorage.getItem('clinic_theme');
+    if (!saved) return;
+    try {
+      var t = JSON.parse(saved);
+      if (t.primary) document.getElementById('tc-primary').value = t.primary;
+      if (t.accent)  document.getElementById('tc-accent').value  = t.accent;
+      if (t.bg)      document.getElementById('tc-bg').value      = t.bg;
+      if (t.text)    document.getElementById('tc-text').value    = t.text;
+      if (t.font)    document.getElementById('tc-font').value    = t.font;
+      if (t.radius) {
+        var rEl = document.querySelector('input[name="tc-radius"][value="' + t.radius + '"]');
+        if (rEl) rEl.checked = true;
+      }
+      if (t.patientsLabel) document.getElementById('tc-patients-label').value = t.patientsLabel;
+      if (t.doctorsLabel)  document.getElementById('tc-doctors-label').value  = t.doctorsLabel;
+    } catch(e) {}
+  })();
+
+  (function loadSavedLogo() {
+    var logo = localStorage.getItem('clinic_logo');
+    if (!logo) return;
+    var box = document.getElementById('logo-preview-box');
+    var placeholder = document.getElementById('logo-placeholder-txt');
+    if (placeholder) box.removeChild(placeholder);
+    var img = document.createElement('img'); img.src = logo; img.alt = 'Clinic logo preview';
+    box.appendChild(img);
+  })();
+
+  document.getElementById('tc-logo').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      localStorage.setItem('clinic_logo', ev.target.result);
+      var box = document.getElementById('logo-preview-box');
+      clearEl(box);
+      var img = document.createElement('img'); img.src = ev.target.result; img.alt = 'Clinic logo preview';
+      box.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function applyTheme() {
+    var theme = {
+      primary:       document.getElementById('tc-primary').value,
+      accent:        document.getElementById('tc-accent').value,
+      bg:            document.getElementById('tc-bg').value,
+      text:          document.getElementById('tc-text').value,
+      font:          document.getElementById('tc-font').value,
+      radius:        document.querySelector('input[name="tc-radius"]:checked').value,
+      patientsLabel: document.getElementById('tc-patients-label').value,
+      doctorsLabel:  document.getElementById('tc-doctors-label').value
+    };
+    localStorage.setItem('clinic_theme', JSON.stringify(theme));
+    document.getElementById('theme-preview').src = 'index.html?' + Date.now();
+    showToast('Theme applied and preview reloaded.');
+  }
+
+  function resetTheme() {
+    localStorage.removeItem('clinic_theme');
+    localStorage.removeItem('clinic_logo');
+    document.getElementById('tc-primary').value = '#1B4332';
+    document.getElementById('tc-accent').value  = '#C9A96E';
+    document.getElementById('tc-bg').value      = '#FAF7F2';
+    document.getElementById('tc-text').value    = '#1C1C1C';
+    document.getElementById('tc-font').value    = 'cormorant-dm';
+    document.querySelector('input[name="tc-radius"][value="rounded"]').checked = true;
+    document.getElementById('tc-patients-label').value = 'Patients';
+    document.getElementById('tc-doctors-label').value  = 'Doctors';
+    var box = document.getElementById('logo-preview-box');
+    clearEl(box);
+    var placeholder = document.createElement('span');
+    placeholder.id = 'logo-placeholder-txt';
+    placeholder.style.cssText = 'font-size:0.72rem;color:var(--text-light)';
+    placeholder.textContent = 'Preview';
+    box.appendChild(placeholder);
+    document.getElementById('theme-preview').src = 'index.html?' + Date.now();
+    showToast('Theme reset to defaults.');
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 3 — SERVICES
+  ═════════════════════════════════════════════════════════════ */
+  var servicesData = CLINIC_CONFIG.services.map(function(s) {
+    return { id: s.id, name: s.name, category: s.category, duration: s.duration, priceRange: s.priceRange, description: s.description || '' };
+  });
+
+  function renderServicesTable() {
+    var tbody = document.getElementById('services-tbody');
+    clearEl(tbody);
+    servicesData.forEach(function(s, idx) {
+      var tr  = document.createElement('tr');
+      var tdN = document.createElement('td'); tdN.textContent = s.name;
+      var tdC = document.createElement('td'); tdC.textContent = s.category;
+      var tdD = document.createElement('td'); tdD.textContent = s.duration + ' min';
+      var tdP = document.createElement('td'); tdP.textContent = s.priceRange;
+      var tdA = document.createElement('td');
+      var editBtn = document.createElement('button');
+      editBtn.className = 'btn-secondary'; editBtn.textContent = 'Edit';
+      editBtn.style.cssText = 'padding:0.3rem 0.85rem;font-size:0.8rem;margin-right:0.4rem;';
+      editBtn.onclick = (function(i) { return function() { openEditService(i); }; })(idx);
+      var delBtn = document.createElement('button');
+      delBtn.className = 'btn-danger'; delBtn.textContent = 'Delete';
+      delBtn.style.cssText = 'padding:0.3rem 0.85rem;font-size:0.8rem;';
+      delBtn.onclick = (function(i) { return function() { confirmDeleteService(i); }; })(idx);
+      tdA.appendChild(editBtn); tdA.appendChild(delBtn);
+      tr.appendChild(tdN); tr.appendChild(tdC); tr.appendChild(tdD); tr.appendChild(tdP); tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildServiceForm(svc) {
+    var wrap = document.createElement('div');
+    var nameInp = makeInput('text', 'sf-name', svc ? svc.name : '', INPUT_STYLE);
+    nameInp.required = true;
+    wrap.appendChild(makeFormGroup('Service Name', nameInp));
+    wrap.appendChild(makeFormGroup('Category', makeInput('text', 'sf-category', svc ? svc.category : '', INPUT_STYLE)));
+    wrap.appendChild(makeFormGroup('Duration (minutes)', makeInput('number', 'sf-duration', svc ? svc.duration : '', INPUT_STYLE)));
+    wrap.appendChild(makeFormGroup('Price Range (e.g. $80\u2013$150)', makeInput('text', 'sf-price', svc ? svc.priceRange : '', INPUT_STYLE)));
+
+    var dg = document.createElement('div'); dg.className = 'form-group';
+    var dl = document.createElement('label'); dl.setAttribute('for','sf-desc'); dl.textContent = 'Description';
+    var dt = document.createElement('textarea'); dt.id = 'sf-desc'; dt.rows = 3; dt.style.cssText = TEXTAREA_STYLE;
+    dt.textContent = svc ? svc.description : '';
+    dg.appendChild(dl); dg.appendChild(dt);
+    wrap.appendChild(dg);
+    return wrap;
+  }
+
+  function openAddService() {
+    var body = buildServiceForm(null);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var saveBtn = document.createElement('button'); saveBtn.className = 'btn-primary'; saveBtn.textContent = 'Add Service';
+    saveBtn.onclick = function() {
+      var name = document.getElementById('sf-name').value.trim();
+      if (!name) { showToast('Service name is required.'); return; }
+      servicesData.push({
+        id: 'svc-' + Date.now(), name: name,
+        category: document.getElementById('sf-category').value.trim(),
+        duration: parseInt(document.getElementById('sf-duration').value) || 0,
+        priceRange: document.getElementById('sf-price').value.trim(),
+        description: document.getElementById('sf-desc').value.trim()
+      });
+      renderServicesTable(); ADMIN_MODAL.close(); showToast('Service added.');
+    };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(saveBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Add Service', body);
+  }
+
+  function openEditService(idx) {
+    var svc = servicesData[idx];
+    var body = buildServiceForm(svc);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var saveBtn = document.createElement('button'); saveBtn.className = 'btn-primary'; saveBtn.textContent = 'Save Changes';
+    saveBtn.onclick = function() {
+      var name = document.getElementById('sf-name').value.trim();
+      if (!name) { showToast('Service name is required.'); return; }
+      servicesData[idx] = {
+        id: svc.id, name: name,
+        category: document.getElementById('sf-category').value.trim(),
+        duration: parseInt(document.getElementById('sf-duration').value) || 0,
+        priceRange: document.getElementById('sf-price').value.trim(),
+        description: document.getElementById('sf-desc').value.trim()
+      };
+      renderServicesTable(); ADMIN_MODAL.close(); showToast('Service updated.');
+    };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(saveBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Edit Service', body);
+  }
+
+  function confirmDeleteService(idx) {
+    var body = document.createElement('div');
+    var msg = document.createElement('p'); msg.style.color = 'var(--text-muted)';
+    msg.textContent = 'Are you sure you want to delete "' + servicesData[idx].name + '"? This cannot be undone.';
+    body.appendChild(msg);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var delBtn = document.createElement('button'); delBtn.className = 'btn-danger'; delBtn.textContent = 'Delete';
+    delBtn.onclick = function() { servicesData.splice(idx,1); renderServicesTable(); ADMIN_MODAL.close(); showToast('Service deleted.'); };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(delBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Delete Service', body);
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 4 — DOCTORS
+  ═════════════════════════════════════════════════════════════ */
+  var doctorsData = CLINIC_CONFIG.doctors.map(function(d) {
+    return {
+      id: d.id, name: d.name, specialty: d.specialty, bio: d.bio,
+      qualifications: d.qualifications.join(', '),
+      languages: d.languages.join(', '),
+      workingDays: d.workingDays.slice(),
+      services: d.services.slice(),
+      photo: d.photo || '', initials: d.initials
+    };
+  });
+  var ALL_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  function renderDoctorsTable() {
+    var tbody = document.getElementById('doctors-tbody');
+    clearEl(tbody);
+    doctorsData.forEach(function(d, idx) {
+      var tr  = document.createElement('tr');
+      var tdN = document.createElement('td'); tdN.textContent = d.name;
+      var tdS = document.createElement('td'); tdS.textContent = d.specialty;
+      var tdW = document.createElement('td'); tdW.textContent = d.workingDays.join(', ');
+      var tdA = document.createElement('td');
+      var editBtn = document.createElement('button'); editBtn.className = 'btn-secondary'; editBtn.textContent = 'Edit';
+      editBtn.style.cssText = 'padding:0.3rem 0.85rem;font-size:0.8rem;margin-right:0.4rem;';
+      editBtn.onclick = (function(i) { return function() { openEditDoctor(i); }; })(idx);
+      var delBtn = document.createElement('button'); delBtn.className = 'btn-danger'; delBtn.textContent = 'Delete';
+      delBtn.style.cssText = 'padding:0.3rem 0.85rem;font-size:0.8rem;';
+      delBtn.onclick = (function(i) { return function() { confirmDeleteDoctor(i); }; })(idx);
+      tdA.appendChild(editBtn); tdA.appendChild(delBtn);
+      tr.appendChild(tdN); tr.appendChild(tdS); tr.appendChild(tdW); tr.appendChild(tdA);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildDoctorForm(doc) {
+    var wrap = document.createElement('div');
+    wrap.appendChild(makeFormGroup('Name', makeInput('text', 'df-name', doc ? doc.name : '', INPUT_STYLE)));
+    wrap.appendChild(makeFormGroup('Specialty', makeInput('text', 'df-specialty', doc ? doc.specialty : '', INPUT_STYLE)));
+
+    var bg = document.createElement('div'); bg.className = 'form-group';
+    var bl = document.createElement('label'); bl.setAttribute('for','df-bio'); bl.textContent = 'Bio';
+    var bt = document.createElement('textarea'); bt.id = 'df-bio'; bt.rows = 3; bt.style.cssText = TEXTAREA_STYLE;
+    bt.textContent = doc ? doc.bio : '';
+    bg.appendChild(bl); bg.appendChild(bt); wrap.appendChild(bg);
+
+    wrap.appendChild(makeFormGroup('Qualifications (comma-separated)', makeInput('text', 'df-quals', doc ? doc.qualifications : '', INPUT_STYLE)));
+    wrap.appendChild(makeFormGroup('Languages (comma-separated)', makeInput('text', 'df-langs', doc ? doc.languages : '', INPUT_STYLE)));
+
+    // Working days
+    var wg = document.createElement('div'); wg.className = 'form-group';
+    var wl = document.createElement('label'); wl.textContent = 'Working Days';
+    wg.appendChild(wl);
+    var wbox = document.createElement('div'); wbox.className = 'checkbox-group';
+    ALL_DAYS.forEach(function(day) {
+      var lbl = document.createElement('label'); lbl.className = 'checkbox-label';
+      var cb  = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'df-day'; cb.value = day;
+      if (doc && doc.workingDays.indexOf(day) !== -1) cb.checked = true;
+      var txt = document.createTextNode('\u00a0' + day);
+      lbl.appendChild(cb); lbl.appendChild(txt); wbox.appendChild(lbl);
+    });
+    wg.appendChild(wbox); wrap.appendChild(wg);
+
+    // Services
+    var sg = document.createElement('div'); sg.className = 'form-group';
+    var sl = document.createElement('label'); sl.textContent = 'Services Offered';
+    sg.appendChild(sl);
+    var sbox = document.createElement('div'); sbox.className = 'checkbox-group';
+    servicesData.forEach(function(svc) {
+      var lbl = document.createElement('label'); lbl.className = 'checkbox-label';
+      var cb  = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'df-svc'; cb.value = svc.id;
+      if (doc && doc.services.indexOf(svc.id) !== -1) cb.checked = true;
+      var txt = document.createTextNode('\u00a0' + svc.name);
+      lbl.appendChild(cb); lbl.appendChild(txt); sbox.appendChild(lbl);
+    });
+    sg.appendChild(sbox); wrap.appendChild(sg);
+
+    wrap.appendChild(makeFormGroup('Photo URL (leave blank for initials)', makeInput('text', 'df-photo', doc ? doc.photo : '', INPUT_STYLE)));
+    return wrap;
+  }
+
+  function openAddDoctor() {
+    var body = buildDoctorForm(null);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var saveBtn = document.createElement('button'); saveBtn.className = 'btn-primary'; saveBtn.textContent = 'Add Doctor';
+    saveBtn.onclick = function() {
+      var name = document.getElementById('df-name').value.trim();
+      if (!name) { showToast('Name is required.'); return; }
+      var days = Array.from(document.querySelectorAll('input[name="df-day"]:checked')).map(function(c){ return c.value; });
+      var svcs = Array.from(document.querySelectorAll('input[name="df-svc"]:checked')).map(function(c){ return c.value; });
+      doctorsData.push({
+        id: 'dr-' + Date.now(), name: name,
+        specialty: document.getElementById('df-specialty').value.trim(),
+        bio: document.getElementById('df-bio').value.trim(),
+        qualifications: document.getElementById('df-quals').value.trim(),
+        languages: document.getElementById('df-langs').value.trim(),
+        workingDays: days, services: svcs,
+        photo: document.getElementById('df-photo').value.trim(),
+        initials: name.split(' ').filter(Boolean).map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase()
+      });
+      renderDoctorsTable(); ADMIN_MODAL.close(); showToast('Doctor added.');
+    };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(saveBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Add Doctor', body);
+  }
+
+  function openEditDoctor(idx) {
+    var doc = doctorsData[idx];
+    var body = buildDoctorForm(doc);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var saveBtn = document.createElement('button'); saveBtn.className = 'btn-primary'; saveBtn.textContent = 'Save Changes';
+    saveBtn.onclick = function() {
+      var name = document.getElementById('df-name').value.trim();
+      if (!name) { showToast('Name is required.'); return; }
+      var days = Array.from(document.querySelectorAll('input[name="df-day"]:checked')).map(function(c){ return c.value; });
+      var svcs = Array.from(document.querySelectorAll('input[name="df-svc"]:checked')).map(function(c){ return c.value; });
+      doctorsData[idx] = {
+        id: doc.id, name: name,
+        specialty: document.getElementById('df-specialty').value.trim(),
+        bio: document.getElementById('df-bio').value.trim(),
+        qualifications: document.getElementById('df-quals').value.trim(),
+        languages: document.getElementById('df-langs').value.trim(),
+        workingDays: days, services: svcs,
+        photo: document.getElementById('df-photo').value.trim(),
+        initials: name.split(' ').filter(Boolean).map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase()
+      };
+      renderDoctorsTable(); ADMIN_MODAL.close(); showToast('Doctor updated.');
+    };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(saveBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Edit Doctor', body);
+  }
+
+  function confirmDeleteDoctor(idx) {
+    var body = document.createElement('div');
+    var msg = document.createElement('p'); msg.style.color = 'var(--text-muted)';
+    msg.textContent = 'Remove ' + doctorsData[idx].name + ' from the roster? This action is in-memory only.';
+    body.appendChild(msg);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var delBtn = document.createElement('button'); delBtn.className = 'btn-danger'; delBtn.textContent = 'Remove';
+    delBtn.onclick = function() { doctorsData.splice(idx,1); renderDoctorsTable(); ADMIN_MODAL.close(); showToast('Doctor removed.'); };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(delBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Remove Doctor', body);
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 5 — APPOINTMENTS CALENDAR
+  ═════════════════════════════════════════════════════════════ */
+  var weekOffset = 0;
+  var doctorColorMap = {};
+  CLINIC_CONFIG.doctors.forEach(function(d, i) { doctorColorMap[d.name] = (i % 6) + 1; });
+
+  var HOURS_START  = 8;
+  var HOURS_END    = 18;
+  var TOTAL_SLOTS  = (HOURS_END - HOURS_START) * 2; // 20 half-hour slots
+
+  function timeToSlot(timeStr) {
+    var parts = timeStr.split(':');
+    return (parseInt(parts[0], 10) - HOURS_START) * 2 + Math.floor(parseInt(parts[1], 10) / 30);
+  }
+
+  function slotToLabel(s) {
+    var totalMins = HOURS_START * 60 + s * 30;
+    var h = Math.floor(totalMins / 60), m = totalMins % 60;
+    var h12 = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+    return h12 + (m ? ':' + String(m).padStart(2,'0') : '') + ' ' + (h >= 12 ? 'PM' : 'AM');
+  }
+
+  function getWeekDates(offset) {
+    var base = new Date('2026-04-21T00:00:00');
+    base.setDate(base.getDate() + offset * 7);
+    var days = [];
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(base); d.setDate(base.getDate() + i); days.push(d);
+    }
+    return days;
+  }
+
+  function isoDate(d) { return d.toISOString().split('T')[0]; }
+
+  function shiftWeek(dir) { weekOffset += dir; renderCalendar(); }
+
+  function renderCalendar() {
+    var days    = getWeekDates(weekOffset);
+    var dayAbbr = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+    // Week range label
+    var opts = { month:'short', day:'numeric' };
+    var labelEl = document.getElementById('week-range-label');
+    labelEl.textContent = 'Week of ' + days[0].toLocaleDateString('en-US', opts) + ' \u2013 ' + days[6].toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+
+    // Build appointment lookup keyed by "dateISO:slotIdx"
+    var aptLookup = {};
+    CLINIC_CONFIG._demo.adminAppointments.forEach(function(a) {
+      var key = a.date + ':' + timeToSlot(a.time);
+      if (!aptLookup[key]) aptLookup[key] = [];
+      aptLookup[key].push(a);
+    });
+
+    var container = document.getElementById('calendar-container');
+    clearEl(container);
+
+    var grid = document.createElement('div'); grid.className = 'calendar-week-grid';
+
+    // Header
+    grid.appendChild(document.createElement('div')).className = 'cal-col-header'; // corner
+    days.forEach(function(d, i) {
+      var hdr = document.createElement('div'); hdr.className = 'cal-col-header';
+      hdr.textContent = dayAbbr[i] + ' ' + d.getDate() + ' ' + d.toLocaleDateString('en-US', { month:'short' });
+      grid.appendChild(hdr);
+    });
+
+    // Time rows
+    for (var s = 0; s < TOTAL_SLOTS; s++) {
+      var timeLbl = document.createElement('div'); timeLbl.className = 'cal-time-label';
+      timeLbl.textContent = slotToLabel(s);
+      grid.appendChild(timeLbl);
+
+      days.forEach(function(d) {
+        var cell = document.createElement('div'); cell.className = 'cal-cell';
+        var key  = isoDate(d) + ':' + s;
+        if (aptLookup[key]) {
+          aptLookup[key].forEach(function(a) {
+            var block = document.createElement('div');
+            block.className = 'apt-block apt-' + (doctorColorMap[a.doctor] || 1);
+            block.style.height = (Math.ceil(a.duration / 30) * 28 - 2) + 'px';
+            var patTxt = document.createTextNode(a.patient);
+            var drSpan = document.createElement('span'); drSpan.style.display = 'block';
+            drSpan.textContent = a.doctor.split(' ').pop();
+            block.appendChild(patTxt); block.appendChild(drSpan);
+            block.onclick = (function(apt) { return function() { openAptDetail(apt); }; })(a);
+            cell.appendChild(block);
+          });
+        }
+        grid.appendChild(cell);
+      });
+    }
+    container.appendChild(grid);
+  }
+
+  function openAptDetail(a) {
+    var body = document.createElement('div');
+    var rows = [['Patient',a.patient],['Doctor',a.doctor],['Service',a.service],['Date',a.date],['Time',a.time],['Duration',a.duration+' min'],['Status',null]];
+    rows.forEach(function(r) {
+      var row = document.createElement('div'); row.className = 'apt-detail-row';
+      var lbl = document.createElement('span'); lbl.className = 'apt-detail-label'; lbl.textContent = r[0];
+      row.appendChild(lbl);
+      if (r[1] === null) { row.appendChild(makeBadge(a.status)); }
+      else { var v = document.createElement('span'); v.className = 'apt-detail-value'; v.textContent = r[1]; row.appendChild(v); }
+      body.appendChild(row);
+    });
+    ADMIN_MODAL.open('Appointment Details', body);
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 6 — PATIENTS
+  ═════════════════════════════════════════════════════════════ */
+  var patientsData = CLINIC_CONFIG._demo.patients.map(function(p) {
+    return { id: p.id, name: p.name, dob: p.dob, lastVisit: p.lastVisit, doctor: p.doctor, status: p.status };
+  });
+
+  function renderPatientsTable(filter) {
+    var tbody = document.getElementById('patients-tbody');
+    clearEl(tbody);
+    var list = filter
+      ? patientsData.filter(function(p) { return p.name.toLowerCase().indexOf(filter.toLowerCase()) !== -1; })
+      : patientsData;
+    list.forEach(function(p) {
+      var realIdx = patientsData.indexOf(p);
+      var tr = document.createElement('tr'); tr.style.cursor = 'pointer';
+      tr.onclick = (function(ri) { return function() { openPatientDetail(ri); }; })(realIdx);
+      var tdN  = document.createElement('td'); tdN.textContent  = p.name;
+      var tdDo = document.createElement('td'); tdDo.textContent = p.dob;
+      var tdL  = document.createElement('td'); tdL.textContent  = p.lastVisit;
+      var tdDr = document.createElement('td'); tdDr.textContent = p.doctor;
+      var tdS  = document.createElement('td'); tdS.appendChild(makeBadge(p.status));
+      tr.appendChild(tdN); tr.appendChild(tdDo); tr.appendChild(tdL); tr.appendChild(tdDr); tr.appendChild(tdS);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterPatients(val) { renderPatientsTable(val); }
+
+  function openPatientDetail(idx) {
+    var p = patientsData[idx];
+    var body = document.createElement('div');
+
+    // Info rows
+    var info = document.createElement('div'); info.className = 'patient-detail-section';
+    var infoH = document.createElement('h3'); infoH.textContent = 'Personal Information'; info.appendChild(infoH);
+    [['Name',p.name],['DOB',p.dob],['Doctor',p.doctor],['Status',null]].forEach(function(r) {
+      var row = document.createElement('div'); row.className = 'apt-detail-row';
+      var lbl = document.createElement('span'); lbl.className = 'apt-detail-label'; lbl.textContent = r[0]; row.appendChild(lbl);
+      if (r[1] === null) { row.appendChild(makeBadge(p.status)); }
+      else { var v = document.createElement('span'); v.className = 'apt-detail-value'; v.textContent = r[1]; row.appendChild(v); }
+      info.appendChild(row);
+    });
+    body.appendChild(info);
+
+    // Visit history
+    var vh = document.createElement('div'); vh.className = 'patient-detail-section';
+    var vhH = document.createElement('h3'); vhH.textContent = 'Visit History'; vh.appendChild(vhH);
+    [{ date:'2026-03-10', doctor:p.doctor, notes:'Routine checkup. All vitals normal.' },
+     { date:'2025-11-15', doctor:p.doctor, notes:'Follow-up consultation. Medication adjusted.' }].forEach(function(v) {
+      var entry = document.createElement('div'); entry.className = 'visit-entry';
+      var d = document.createElement('div'); d.className = 'visit-entry-date'; d.textContent = v.date + ' \u2014 ' + v.doctor;
+      var n = document.createElement('div'); n.style.color = 'var(--text-muted)'; n.textContent = v.notes;
+      entry.appendChild(d); entry.appendChild(n); vh.appendChild(entry);
+    });
+    body.appendChild(vh);
+
+    // Documents
+    var docs = document.createElement('div'); docs.className = 'patient-detail-section';
+    var docsH = document.createElement('h3'); docsH.textContent = 'Documents'; docs.appendChild(docsH);
+    [{ name:'Blood Panel Results', date:'2026-03-11', type:'Lab Report' },
+     { name:'Referral Letter',     date:'2026-01-08', type:'Referral'   }].forEach(function(doc) {
+      var entry = document.createElement('div'); entry.className = 'doc-entry';
+      var n = document.createElement('span'); n.className = 'doc-entry-name'; n.textContent = doc.name;
+      var m = document.createElement('span'); m.className = 'doc-entry-meta'; m.textContent = doc.type + ' \u00b7 ' + doc.date;
+      entry.appendChild(n); entry.appendChild(m); docs.appendChild(entry);
+    });
+    body.appendChild(docs);
+    ADMIN_MODAL.open(p.name, body);
+  }
+
+  function openAddPatient() {
+    var body = document.createElement('div');
+    body.appendChild(makeFormGroup('Full Name',      makeInput('text', 'pf-name', '', INPUT_STYLE)));
+    body.appendChild(makeFormGroup('Date of Birth',  makeInput('date', 'pf-dob',  '', INPUT_STYLE)));
+
+    var dg = document.createElement('div'); dg.className = 'form-group';
+    var dl = document.createElement('label'); dl.setAttribute('for','pf-doctor'); dl.textContent = 'Assigned Doctor';
+    var ds = document.createElement('select'); ds.id = 'pf-doctor'; ds.style.cssText = SELECT_STYLE;
+    doctorsData.forEach(function(d) {
+      var opt = document.createElement('option'); opt.value = d.name; opt.textContent = d.name; ds.appendChild(opt);
+    });
+    dg.appendChild(dl); dg.appendChild(ds); body.appendChild(dg);
+
+    var sg = document.createElement('div'); sg.className = 'form-group';
+    var sl = document.createElement('label'); sl.setAttribute('for','pf-status'); sl.textContent = 'Status';
+    var ss = document.createElement('select'); ss.id = 'pf-status'; ss.style.cssText = SELECT_STYLE;
+    ['active','inactive'].forEach(function(v) {
+      var opt = document.createElement('option'); opt.value = v; opt.textContent = v.charAt(0).toUpperCase() + v.slice(1); ss.appendChild(opt);
+    });
+    sg.appendChild(sl); sg.appendChild(ss); body.appendChild(sg);
+
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var saveBtn = document.createElement('button'); saveBtn.className = 'btn-primary'; saveBtn.textContent = 'Add Patient';
+    saveBtn.onclick = function() {
+      var name = document.getElementById('pf-name').value.trim();
+      if (!name) { showToast('Name is required.'); return; }
+      patientsData.push({
+        id: 'PAT-' + String(patientsData.length + 1).padStart(3,'0'),
+        name: name, dob: document.getElementById('pf-dob').value,
+        lastVisit: new Date().toISOString().split('T')[0],
+        doctor: document.getElementById('pf-doctor').value,
+        status: document.getElementById('pf-status').value
+      });
+      renderPatientsTable(); ADMIN_MODAL.close(); showToast('Patient added.');
+    };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(saveBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Add Patient', body);
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 7 — FAQ MANAGER
+  ═════════════════════════════════════════════════════════════ */
+  var faqsData = (function() {
+    var stored = localStorage.getItem('clinic_faqs');
+    if (stored) { try { return JSON.parse(stored); } catch(e) {} }
+    return CLINIC_CONFIG.faqs.map(function(f) { return { id: f.id, question: f.question, answer: f.answer }; });
+  })();
+
+  function saveFaqs() { localStorage.setItem('clinic_faqs', JSON.stringify(faqsData)); }
+
+  var dragSrcIdx = null;
+
+  function renderFaqList() {
+    var container = document.getElementById('faq-list');
+    clearEl(container);
+    faqsData.forEach(function(faq, idx) {
+      var row = document.createElement('div'); row.className = 'faq-row'; row.draggable = true; row.dataset.idx = idx;
+
+      row.addEventListener('dragstart', function(e) { dragSrcIdx = idx; e.dataTransfer.effectAllowed = 'move'; });
+      row.addEventListener('dragover',  function(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; row.style.opacity = '0.6'; });
+      row.addEventListener('dragleave', function()  { row.style.opacity = ''; });
+      row.addEventListener('drop', function(e) {
+        e.preventDefault(); row.style.opacity = '';
+        if (dragSrcIdx !== null && dragSrcIdx !== idx) {
+          faqsData.splice(idx, 0, faqsData.splice(dragSrcIdx, 1)[0]);
+          saveFaqs(); renderFaqList();
+        }
+        dragSrcIdx = null;
+      });
+
+      var handle = document.createElement('div'); handle.className = 'faq-drag-handle'; handle.textContent = '\u22ee\u22ee';
+      var text   = document.createElement('div'); text.className   = 'faq-text';
+      var q      = document.createElement('div'); q.className      = 'faq-question';      q.textContent = faq.question;
+      var a      = document.createElement('div'); a.className      = 'faq-answer-preview'; a.textContent = faq.answer.slice(0,80) + (faq.answer.length > 80 ? '\u2026' : '');
+      text.appendChild(q); text.appendChild(a);
+
+      var actions = document.createElement('div'); actions.style.cssText = 'display:flex;gap:0.4rem;flex-shrink:0;';
+      var editBtn = document.createElement('button'); editBtn.className = 'btn-secondary'; editBtn.textContent = 'Edit';
+      editBtn.style.cssText = 'padding:0.3rem 0.85rem;font-size:0.8rem;white-space:nowrap;';
+      editBtn.onclick = (function(i) { return function() { openEditFaq(i); }; })(idx);
+      var delBtn = document.createElement('button'); delBtn.className = 'btn-danger'; delBtn.textContent = 'Delete';
+      delBtn.style.cssText = 'padding:0.3rem 0.85rem;font-size:0.8rem;white-space:nowrap;';
+      delBtn.onclick = (function(i) { return function() { confirmDeleteFaq(i); }; })(idx);
+      actions.appendChild(editBtn); actions.appendChild(delBtn);
+
+      row.appendChild(handle); row.appendChild(text); row.appendChild(actions);
+      container.appendChild(row);
+    });
+  }
+
+  function buildFaqForm(faq) {
+    var body = document.createElement('div');
+    body.appendChild(makeFormGroup('Question', makeInput('text', 'fq-question', faq ? faq.question : '', INPUT_STYLE)));
+    var ag = document.createElement('div'); ag.className = 'form-group';
+    var al = document.createElement('label'); al.setAttribute('for','fq-answer'); al.textContent = 'Answer';
+    var at = document.createElement('textarea'); at.id = 'fq-answer'; at.rows = 4; at.style.cssText = TEXTAREA_STYLE;
+    at.textContent = faq ? faq.answer : '';
+    ag.appendChild(al); ag.appendChild(at); body.appendChild(ag);
+    return body;
+  }
+
+  function openAddFaq() {
+    var body = buildFaqForm(null);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var saveBtn = document.createElement('button'); saveBtn.className = 'btn-primary'; saveBtn.textContent = 'Add FAQ';
+    saveBtn.onclick = function() {
+      var q = document.getElementById('fq-question').value.trim();
+      if (!q) { showToast('Question is required.'); return; }
+      faqsData.push({ id: 'faq-' + Date.now(), question: q, answer: document.getElementById('fq-answer').value.trim() });
+      saveFaqs(); renderFaqList(); ADMIN_MODAL.close(); showToast('FAQ added.');
+    };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(saveBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Add FAQ', body);
+  }
+
+  function openEditFaq(idx) {
+    var body = buildFaqForm(faqsData[idx]);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var saveBtn = document.createElement('button'); saveBtn.className = 'btn-primary'; saveBtn.textContent = 'Save Changes';
+    saveBtn.onclick = function() {
+      var q = document.getElementById('fq-question').value.trim();
+      if (!q) { showToast('Question is required.'); return; }
+      faqsData[idx].question = q; faqsData[idx].answer = document.getElementById('fq-answer').value.trim();
+      saveFaqs(); renderFaqList(); ADMIN_MODAL.close(); showToast('FAQ updated.');
+    };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(saveBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Edit FAQ', body);
+  }
+
+  function confirmDeleteFaq(idx) {
+    var body = document.createElement('div');
+    var msg = document.createElement('p'); msg.style.color = 'var(--text-muted)';
+    msg.textContent = 'Delete this FAQ? "' + faqsData[idx].question + '"';
+    body.appendChild(msg);
+    var actions = document.createElement('div'); actions.className = 'modal-form-actions';
+    var delBtn = document.createElement('button'); delBtn.className = 'btn-danger'; delBtn.textContent = 'Delete';
+    delBtn.onclick = function() { faqsData.splice(idx,1); saveFaqs(); renderFaqList(); ADMIN_MODAL.close(); showToast('FAQ deleted.'); };
+    var cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-outline'; cancelBtn.textContent = 'Cancel';
+    cancelBtn.onclick = function() { ADMIN_MODAL.close(); };
+    actions.appendChild(cancelBtn); actions.appendChild(delBtn);
+    body.appendChild(actions);
+    ADMIN_MODAL.open('Delete FAQ', body);
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     PANEL 8 — SETTINGS
+  ═════════════════════════════════════════════════════════════ */
+  function prefillSettings() {
+    var nameEl = document.getElementById('s-name');
+    if (nameEl && !nameEl.dataset.prefilled) {
+      nameEl.value = CLINIC_CONFIG.name;
+      document.getElementById('s-tagline').value = CLINIC_CONFIG.tagline;
+      document.getElementById('s-address').value = CLINIC_CONFIG.address + ', ' + CLINIC_CONFIG.city;
+      document.getElementById('s-phone').value   = CLINIC_CONFIG.phone;
+      document.getElementById('s-email').value   = CLINIC_CONFIG.email;
+      nameEl.dataset.prefilled = '1';
+    }
+    renderHoursGrid();
+    prefillAlertSettings();
+  }
+
+  function renderHoursGrid() {
+    var grid = document.getElementById('hours-grid');
+    if (grid.dataset.rendered) return;
+    grid.dataset.rendered = '1';
+    var allDays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    var defaults = {
+      Monday:    { open: true,  openTime:'08:00', closeTime:'18:00' },
+      Tuesday:   { open: true,  openTime:'08:00', closeTime:'18:00' },
+      Wednesday: { open: true,  openTime:'08:00', closeTime:'18:00' },
+      Thursday:  { open: true,  openTime:'08:00', closeTime:'18:00' },
+      Friday:    { open: true,  openTime:'08:00', closeTime:'18:00' },
+      Saturday:  { open: true,  openTime:'09:00', closeTime:'14:00' },
+      Sunday:    { open: false, openTime:'09:00', closeTime:'17:00' }
+    };
+    var timeInputStyle = 'border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:0.4rem 0.6rem;font-family:inherit;font-size:0.85rem;background:var(--bg);color:var(--text);';
+    allDays.forEach(function(day) {
+      var d   = defaults[day];
+      var row = document.createElement('div'); row.className = 'hours-row';
+
+      var dayLbl = document.createElement('span');
+      dayLbl.style.cssText = 'font-size:0.875rem;font-weight:500;color:var(--text);';
+      dayLbl.textContent = day;
+
+      var toggleLbl = document.createElement('label'); toggleLbl.className = 'toggle-switch';
+      var cb    = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'hr-open-' + day; cb.checked = d.open;
+      var track = document.createElement('span'); track.className = 'toggle-track';
+      var thumb = document.createElement('span'); thumb.className = 'toggle-thumb';
+      track.appendChild(thumb); toggleLbl.appendChild(cb); toggleLbl.appendChild(track);
+
+      var openInp  = document.createElement('input'); openInp.type = 'time'; openInp.id = 'hr-open-' + day;  openInp.value = d.openTime;  openInp.style.cssText = timeInputStyle;
+      var closeInp = document.createElement('input'); closeInp.type = 'time'; closeInp.id = 'hr-close-' + day; closeInp.value = d.closeTime; closeInp.style.cssText = timeInputStyle; closeInp.className = 'hours-close-input';
+
+      row.appendChild(dayLbl); row.appendChild(toggleLbl); row.appendChild(openInp); row.appendChild(closeInp);
+      grid.appendChild(row);
+    });
+  }
+
+  function saveSettings()      { showToast('Settings saved.'); }
+
+  function prefillAlertSettings() {
+    var stored = localStorage.getItem('clinic_alert');
+    if (!stored) return;
+    try {
+      var data = JSON.parse(stored);
+      document.getElementById('s-alert-visible').checked = !!data.visible;
+      if (data.message) document.getElementById('s-alert-msg').value = data.message;
+    } catch(e) {}
+  }
+
+  function saveAlertSettings() {
+    localStorage.setItem('clinic_alert', JSON.stringify({
+      visible: document.getElementById('s-alert-visible').checked,
+      message: document.getElementById('s-alert-msg').value.trim()
+    }));
+    showToast('Alert settings saved.');
+  }
+
+  /* ── GLOBAL EVENT LISTENERS ──────────────────────────────────── */
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) ADMIN_MODAL.close();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') ADMIN_MODAL.close();
+  });
+
+  /* ── INIT ────────────────────────────────────────────────────── */
+  (function init() {
+    var sn = document.getElementById('sidebar-clinic-name');
+    if (sn) sn.textContent = CLINIC_CONFIG.shortName || CLINIC_CONFIG.name;
+    initDashboard();
+    renderServicesTable();
+    renderDoctorsTable();
+    renderPatientsTable();
+    renderFaqList();
+    renderCalendar();
+  })();
+  </script>
+</body>
+</html>

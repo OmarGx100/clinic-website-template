@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Portal — Evergreen Medical Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+
+  <style>
+    /* ── Portal-specific styles ──────────────────────────── */
+    .portal-view { animation: fadeIn 0.2s ease; }
+
+    .portal-dashboard {
+      display: flex;
+      gap: 0;
+      min-height: calc(100vh - 5rem);
+    }
+
+    .portal-sidebar-outer {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1.5px solid var(--border);
+    }
+
+    .portal-main {
+      flex: 1;
+      padding: 2rem;
+      background: var(--bg);
+      overflow: auto;
+    }
+
+    .portal-panel { display: none; }
+    .portal-panel.active { display: block; }
+
+    .portal-login-wrap {
+      min-height: calc(100vh - 5rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .portal-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border);
+      padding: 2.5rem;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .portal-card-wide { max-width: 540px; }
+
+    .portal-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .portal-logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portal-logo-mark svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .portal-logo-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .portal-logo-sub {
+      font-size: 0.62rem;
+      font-family: var(--font-body);
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .portal-heading {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 400;
+      color: var(--primary-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .portal-subheading {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .portal-link {
+      color: var(--primary);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .portal-link:hover { color: var(--primary-light); }
+
+    .portal-forgot-msg {
+      display: none;
+      font-size: 0.82rem;
+      color: var(--primary);
+      background: var(--surface-green);
+      border: 1px solid rgba(27,67,50,0.15);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .portal-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Step indicator */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .step-dot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .step-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: all 0.25s;
+    }
+
+    .step-dot.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step-dot.done {
+      border-color: var(--primary);
+      background: var(--surface-green);
+      color: var(--primary);
+    }
+
+    .step-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      margin: 0 0.5rem;
+      margin-bottom: 1.4rem;
+      transition: background 0.25s;
+    }
+
+    .step-line.done { background: var(--primary); }
+
+    .reg-step { display: none; }
+    .reg-step.active { display: block; }
+
+    .reg-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Success screen */
+    .reg-success {
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    .reg-success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--surface-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    .reg-success-icon svg {
+      width: 36px;
+      height: 36px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Dashboard sidebar */
+    .portal-sidebar-header {
+      padding: 1.5rem 1.25rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .portal-sidebar-header p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .portal-sidebar-user {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: 0.2rem;
+    }
+
+    .portal-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .portal-panel-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: var(--primary-dark);
+    }
+
+    .count-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 0.15rem 0.6rem;
+      border-radius: var(--radius-xl);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.85rem;
+      font-size: 0.78rem;
+      border-radius: var(--radius-xl);
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+    }
+
+    .btn-sm-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-sm-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-sm-danger {
+      background: transparent;
+      border: 1.5px solid rgba(229,62,62,0.3);
+      color: #c53030;
+    }
+
+    .btn-sm-danger:hover { background: rgba(229,62,62,0.08); }
+
+    .actions-cell { display: flex; gap: 0.5rem; align-items: center; }
+
+    .row-cancelled td { opacity: 0.5; text-decoration: line-through; }
+
+    /* Documents */
+    .doc-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-row:last-child { border-bottom: none; }
+
+    .doc-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--surface-warm);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .doc-info { flex: 1; min-width: 0; }
+
+    .doc-name {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .doc-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Profile */
+    .profile-section-title {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 1.5rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-section-title:first-child { margin-top: 0; }
+
+    /* Modal content */
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: var(--primary-dark);
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-notes {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--primary);
+      padding: 0.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition-fast);
+    }
+
+    .btn-notes:hover { background: var(--surface-green); }
+
+    .btn-notes svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    @media (max-width: 768px) {
+      .portal-dashboard { flex-direction: column; }
+      .portal-sidebar-outer {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1.5px solid var(--border);
+      }
+      .table-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <script src="assets/js/clinic-config.js"></script>
+  <script src="assets/js/theme-engine.js"></script>
+  <script src="assets/js/router.js"></script>
+  <script src="assets/js/components.js"></script>
+
+  <div id="nav-placeholder"></div>
+
+  <main style="padding-top: 5rem; min-height: 100vh; background: var(--bg);">
+
+    <!-- ══════════════════════════════════════════════
+         LOGIN VIEW
+    ══════════════════════════════════════════════ -->
+    <div id="view-login" class="portal-view">
+      <div class="portal-login-wrap">
+        <div class="portal-card">
+
+          <div class="portal-logo">
+            <div class="portal-logo-mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2v20M2 12h20" stroke-linecap="round" stroke="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <div class="portal-logo-name">Evergreen</div>
+              <div class="portal-logo-sub">Medical Centre</div>
+            </div>
+          </div>
+
+          <h1 class="portal-heading">Welcome back</h1>
+          <p class="portal-subheading">Sign in to access your patient portal.</p>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-email">Email address</label>
+              <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+            </div>
+
+            <div style="text-align:right; margin-top:-0.25rem; margin-bottom:1rem;">
+              <button type="button" class="portal-link" id="forgot-btn">Forgot password?</button>
+            </div>
+
+            <div id="forgot-msg" class="portal-forgot-msg" role="status">
+              A reset link will be sent to your email address.
+            </div>
+
+            <button type="submit" class="form-submit" style="margin-top:1rem;" id="login-submit-btn">Sign In</button>
+          </form>
+
+          <div class="portal-form-footer">
+            <span>New patient?</span>
+            <button type="button" class="portal-link" id="goto-register-btn">Create account</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         REGISTER VIEW
+    ══════════════════════════════════════════════ -->
+    <div id="view-register" class="portal-view" style="display:none">
+      <div class="portal-login-wrap">
+        <div class="portal-card portal-card-wide">
+
+          <div class="portal-logo">
+            <div class="portal-logo-mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2v20M2 12h20" stroke-linecap="round" stroke="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <div class="portal-logo-name">Evergreen</div>
+              <div class="portal-logo-sub">Medical Centre</div>
+            </div>
+          </div>
+
+          <!-- Step indicator -->
+          <div class="step-indicator" id="reg-step-indicator">
+            <div class="step-dot-wrap">
+              <div class="step-dot active" id="sdot-1">1</div>
+              <div class="step-label">Personal Info</div>
+            </div>
+            <div class="step-line" id="sline-1"></div>
+            <div class="step-dot-wrap">
+              <div class="step-dot" id="sdot-2">2</div>
+              <div class="step-label">Medical History</div>
+            </div>
+            <div class="step-line" id="sline-2"></div>
+            <div class="step-dot-wrap">
+              <div class="step-dot" id="sdot-3">3</div>
+              <div class="step-label">Insurance</div>
+            </div>
+          </div>
+
+          <!-- Step 1 — Personal Info -->
+          <div class="reg-step active" id="reg-step-1">
+            <h2 class="portal-heading" style="font-size:1.5rem; margin-bottom:1.25rem;">Personal Information</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="r-fname">First Name</label>
+                <input type="text" id="r-fname" placeholder="Jane" autocomplete="given-name">
+              </div>
+              <div class="form-group">
+                <label for="r-lname">Last Name</label>
+                <input type="text" id="r-lname" placeholder="Smith" autocomplete="family-name">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="r-dob">Date of Birth</label>
+                <input type="date" id="r-dob">
+              </div>
+              <div class="form-group">
+                <label for="r-gender">Gender</label>
+                <select id="r-gender">
+                  <option value="">Select…</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Non-binary</option>
+                  <option>Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="r-phone">Phone</label>
+                <input type="tel" id="r-phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
+              </div>
+              <div class="form-group">
+                <label for="r-email">Email</label>
+                <input type="email" id="r-email" placeholder="you@example.com" autocomplete="email">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="r-pass">Password</label>
+                <input type="password" id="r-pass" placeholder="••••••••" autocomplete="new-password">
+              </div>
+              <div class="form-group">
+                <label for="r-pass2">Confirm Password</label>
+                <input type="password" id="r-pass2" placeholder="••••••••" autocomplete="new-password">
+              </div>
+            </div>
+            <div class="reg-nav">
+              <button type="button" class="btn-outline" id="reg-back-to-login">Back to Login</button>
+              <button type="button" class="btn-primary" id="reg-step1-next">Next &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Step 2 — Medical History -->
+          <div class="reg-step" id="reg-step-2">
+            <h2 class="portal-heading" style="font-size:1.5rem; margin-bottom:1.25rem;">Medical History</h2>
+            <div class="form-group">
+              <label for="r-allergies">Allergies</label>
+              <textarea id="r-allergies" placeholder="List any known allergies…"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="r-meds">Current Medications</label>
+              <textarea id="r-meds" placeholder="List current medications and dosages…"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="r-conditions">Chronic Conditions</label>
+              <textarea id="r-conditions" placeholder="e.g. Diabetes, Hypertension…"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="r-ec-name">Emergency Contact Name</label>
+                <input type="text" id="r-ec-name" placeholder="Full name">
+              </div>
+              <div class="form-group">
+                <label for="r-ec-phone">Emergency Contact Phone</label>
+                <input type="tel" id="r-ec-phone" placeholder="+1 (555) 000-0000">
+              </div>
+            </div>
+            <div class="reg-nav">
+              <button type="button" class="btn-outline" id="reg-step2-back">&larr; Back</button>
+              <button type="button" class="btn-primary" id="reg-step2-next">Next &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Step 3 — Insurance -->
+          <div class="reg-step" id="reg-step-3">
+            <h2 class="portal-heading" style="font-size:1.5rem; margin-bottom:1.25rem;">Insurance Details</h2>
+            <div class="form-group">
+              <label for="r-ins-provider">Provider Name</label>
+              <input type="text" id="r-ins-provider" placeholder="e.g. BlueCross BlueShield">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="r-ins-policy">Policy Number</label>
+                <input type="text" id="r-ins-policy" placeholder="POL-0000000">
+              </div>
+              <div class="form-group">
+                <label for="r-ins-group">Group Number</label>
+                <input type="text" id="r-ins-group" placeholder="GRP-0000">
+              </div>
+            </div>
+            <div class="reg-nav">
+              <button type="button" class="btn-outline" id="reg-step3-back">&larr; Back</button>
+              <button type="button" class="btn-primary" id="reg-complete-btn">Complete Registration</button>
+            </div>
+          </div>
+
+          <!-- Success screen -->
+          <div class="reg-step" id="reg-step-success">
+            <div class="reg-success">
+              <div class="reg-success-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h2 class="portal-heading" style="font-size:1.75rem; margin-bottom:0.75rem;">You're all set!</h2>
+              <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:2rem;">
+                Your account has been created. Welcome to Evergreen Medical Centre.
+              </p>
+              <button type="button" class="btn-primary" id="goto-dashboard-btn">
+                Go to my portal &rarr;
+              </button>
+            </div>
+          </div>
+
+          <p id="reg-login-link" style="text-align:center; margin-top:1.5rem; font-size:0.82rem; color:var(--text-muted);">
+            Already have an account?
+            <button type="button" class="portal-link" id="reg-signin-link">Sign in</button>
+          </p>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         DASHBOARD VIEW
+    ══════════════════════════════════════════════ -->
+    <div id="view-dashboard" class="portal-view" style="display:none">
+      <div class="portal-dashboard">
+
+        <!-- Sidebar -->
+        <aside class="portal-sidebar-outer">
+          <div class="portal-sidebar-header">
+            <p>Patient Portal</p>
+            <div class="portal-sidebar-user" id="dash-username">Jane Smith</div>
+          </div>
+          <nav>
+            <button class="portal-nav-item active" id="nav-appointments" data-panel="panel-appointments">
+              <span aria-hidden="true">📅</span> Appointments
+            </button>
+            <button class="portal-nav-item" id="nav-history" data-panel="panel-history">
+              <span aria-hidden="true">📋</span> Visit History
+            </button>
+            <button class="portal-nav-item" id="nav-documents" data-panel="panel-documents">
+              <span aria-hidden="true">📁</span> Documents
+            </button>
+            <button class="portal-nav-item" id="nav-profile" data-panel="panel-profile">
+              <span aria-hidden="true">👤</span> Profile
+            </button>
+            <button class="portal-nav-item" id="nav-signout" style="margin-top:auto;">
+              <span aria-hidden="true">🚪</span> Sign Out
+            </button>
+          </nav>
+        </aside>
+
+        <!-- Main content -->
+        <div class="portal-main">
+
+          <!-- Panel 1: Upcoming Appointments -->
+          <div class="portal-panel active" id="panel-appointments">
+            <div class="portal-panel-header">
+              <h2>Upcoming Appointments</h2>
+              <span class="count-badge" id="appt-count">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Doctor</th>
+                    <th>Service</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="appt-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 2: Visit History -->
+          <div class="portal-panel" id="panel-history">
+            <div class="portal-panel-header">
+              <h2>Visit History</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Service</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 3: Documents -->
+          <div class="portal-panel" id="panel-documents">
+            <div class="portal-panel-header">
+              <h2>Documents &amp; Lab Results</h2>
+            </div>
+            <div id="docs-list" style="background:var(--surface); border-radius:var(--radius-md); border:1.5px solid var(--border); padding:0 1.5rem;"></div>
+          </div>
+
+          <!-- Panel 4: Profile -->
+          <div class="portal-panel" id="panel-profile">
+            <div class="portal-panel-header">
+              <h2>Profile Settings</h2>
+            </div>
+            <div style="background:var(--surface); border-radius:var(--radius-md); border:1.5px solid var(--border); padding:2rem; max-width:600px;">
+              <p class="profile-section-title">Personal Details</p>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="p-fname">First Name</label>
+                  <input type="text" id="p-fname" value="Jane">
+                </div>
+                <div class="form-group">
+                  <label for="p-lname">Last Name</label>
+                  <input type="text" id="p-lname" value="Smith">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="p-email">Email</label>
+                  <input type="email" id="p-email" value="jane.smith@example.com">
+                </div>
+                <div class="form-group">
+                  <label for="p-phone">Phone</label>
+                  <input type="tel" id="p-phone" value="+1 (555) 234-1122">
+                </div>
+              </div>
+
+              <p class="profile-section-title">Insurance</p>
+              <div class="form-group">
+                <label for="p-ins-provider">Provider</label>
+                <input type="text" id="p-ins-provider" value="BlueCross BlueShield" readonly style="background:var(--surface-warm); cursor:default;">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="p-ins-policy">Policy Number</label>
+                  <input type="text" id="p-ins-policy" value="POL-4482910" readonly style="background:var(--surface-warm); cursor:default;">
+                </div>
+                <div class="form-group">
+                  <label for="p-ins-group">Group Number</label>
+                  <input type="text" id="p-ins-group" value="GRP-7741" readonly style="background:var(--surface-warm); cursor:default;">
+                </div>
+              </div>
+
+              <button type="button" class="btn-primary" id="save-profile-btn">Save Changes</button>
+            </div>
+          </div>
+
+        </div><!-- /.portal-main -->
+      </div><!-- /.portal-dashboard -->
+    </div><!-- /#view-dashboard -->
+
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script>
+  /* ══════════════════════════════════════════════════════════════
+     Portal JS — all DOM manipulation via safe DOM APIs.
+     innerHTML is used only for fully static, developer-authored
+     SVG/structural markup with no user or config strings.
+  ══════════════════════════════════════════════════════════════ */
+  (function () {
+    'use strict';
+
+    /* ── Helpers ──────────────────────────────────────────────── */
+
+    /** Create element with optional textContent and attributes. */
+    function el(tag, text, attrs) {
+      var node = document.createElement(tag);
+      if (text !== undefined && text !== null) node.textContent = text;
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+      }
+      return node;
+    }
+
+    function fmtDate(iso) {
+      var d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    /* ── View switching ───────────────────────────────────────── */
+    function showView(id) {
+      document.querySelectorAll('.portal-view').forEach(function (v) {
+        v.style.display = 'none';
+      });
+      var target = document.getElementById(id);
+      if (target) {
+        target.style.display = '';
+      }
+    }
+
+    /* ── Registration steps ───────────────────────────────────── */
+    function showStep(n) {
+      document.querySelectorAll('.reg-step').forEach(function (s) {
+        s.classList.remove('active');
+      });
+      var stepEl = document.getElementById('reg-step-' + n);
+      if (stepEl) stepEl.classList.add('active');
+
+      for (var i = 1; i <= 3; i++) {
+        var dot = document.getElementById('sdot-' + i);
+        if (!dot) continue;
+        dot.classList.remove('active', 'done');
+        if (i < n)  dot.classList.add('done');
+        if (i === n) dot.classList.add('active');
+      }
+      for (var j = 1; j <= 2; j++) {
+        var line = document.getElementById('sline-' + j);
+        if (line) line.classList.toggle('done', j < n);
+      }
+    }
+
+    function initRegister() {
+      showStep(1);
+      var indicator = document.getElementById('reg-step-indicator');
+      if (indicator) indicator.style.display = '';
+      var loginLink = document.getElementById('reg-login-link');
+      if (loginLink) loginLink.style.display = '';
+    }
+
+    function completeRegistration() {
+      document.querySelectorAll('.reg-step').forEach(function (s) {
+        s.classList.remove('active');
+      });
+      var success = document.getElementById('reg-step-success');
+      if (success) success.classList.add('active');
+
+      var indicator = document.getElementById('reg-step-indicator');
+      if (indicator) indicator.style.display = 'none';
+      var loginLink = document.getElementById('reg-login-link');
+      if (loginLink) loginLink.style.display = 'none';
+
+      for (var i = 1; i <= 3; i++) {
+        var dot = document.getElementById('sdot-' + i);
+        if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
+      }
+      for (var j = 1; j <= 2; j++) {
+        var line = document.getElementById('sline-' + j);
+        if (line) line.classList.add('done');
+      }
+    }
+
+    /* ── Dashboard panels ─────────────────────────────────────── */
+    function showPortalPanel(id) {
+      document.querySelectorAll('.portal-panel').forEach(function (p) {
+        p.classList.remove('active');
+      });
+      var panel = document.getElementById(id);
+      if (panel) panel.classList.add('active');
+
+      document.querySelectorAll('.portal-nav-item[data-panel]').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.panel === id);
+      });
+    }
+
+    /* ── Status badge ─────────────────────────────────────────── */
+    function makeBadge(status) {
+      var map = { confirmed: 'badge-green', pending: 'badge-amber', cancelled: 'badge-gray' };
+      var cls = map[status] || 'badge-gray';
+      var label = status.charAt(0).toUpperCase() + status.slice(1);
+      return el('span', label, { class: 'badge ' + cls });
+    }
+
+    /* ── Modal helpers (using window.MODAL from components.js) ── */
+
+    /** Build the reschedule modal content purely via DOM. */
+    function buildRescheduleModal(apptId) {
+      var wrap = document.createElement('div');
+
+      var title = el('h3', 'Reschedule Appointment', { class: 'modal-title' });
+      var desc = el('p', 'Select a new date for your appointment.');
+      desc.style.cssText = 'font-size:0.875rem;color:var(--text-muted);margin-bottom:1.25rem;';
+
+      var group = el('div', null, { class: 'form-group' });
+      var lbl = el('label', 'New Date', { for: 'modal-new-date' });
+      var input = el('input', null, { type: 'date', id: 'modal-new-date' });
+      input.style.width = '100%';
+      group.appendChild(lbl);
+      group.appendChild(input);
+
+      var actions = el('div', null, { class: 'modal-actions' });
+
+      var cancelBtn = el('button', 'Cancel', { type: 'button', class: 'btn-outline' });
+      cancelBtn.addEventListener('click', function () { window.MODAL.close(); });
+
+      var confirmBtn = el('button', 'Confirm', { type: 'button', class: 'btn-primary' });
+      confirmBtn.addEventListener('click', function () { confirmReschedule(apptId); });
+
+      actions.appendChild(cancelBtn);
+      actions.appendChild(confirmBtn);
+
+      wrap.appendChild(title);
+      wrap.appendChild(desc);
+      wrap.appendChild(group);
+      wrap.appendChild(actions);
+      return wrap;
+    }
+
+    /** Build the cancel-confirm modal content purely via DOM. */
+    function buildCancelModal(apptId) {
+      var wrap = document.createElement('div');
+
+      var title = el('h3', 'Cancel Appointment', { class: 'modal-title' });
+      var desc = el('p', 'Are you sure you want to cancel this appointment? This action cannot be undone.');
+      desc.style.cssText = 'font-size:0.875rem;color:var(--text-muted);margin-bottom:1.5rem;';
+
+      var actions = el('div', null, { class: 'modal-actions' });
+
+      var keepBtn = el('button', 'Keep Appointment', { type: 'button', class: 'btn-outline' });
+      keepBtn.addEventListener('click', function () { window.MODAL.close(); });
+
+      var yesBtn = el('button', 'Yes, Cancel', { type: 'button', class: 'btn-danger' });
+      yesBtn.addEventListener('click', function () { confirmCancel(apptId); });
+
+      actions.appendChild(keepBtn);
+      actions.appendChild(yesBtn);
+
+      wrap.appendChild(title);
+      wrap.appendChild(desc);
+      wrap.appendChild(actions);
+      return wrap;
+    }
+
+    /** Build the visit-notes modal content purely via DOM. */
+    function buildNotesModal(notes) {
+      var wrap = document.createElement('div');
+
+      var title = el('h3', 'Visit Notes', { class: 'modal-title' });
+      var body = el('p', notes);  // textContent — safe
+      body.style.cssText = 'font-size:0.88rem;color:var(--text);line-height:1.7;';
+
+      var actions = el('div', null, { class: 'modal-actions' });
+      var closeBtn = el('button', 'Close', { type: 'button', class: 'btn-primary' });
+      closeBtn.addEventListener('click', function () { window.MODAL.close(); });
+      actions.appendChild(closeBtn);
+
+      wrap.appendChild(title);
+      wrap.appendChild(body);
+      wrap.appendChild(actions);
+      return wrap;
+    }
+
+    /**
+     * Open modal with a DOM node (avoids innerHTML with dynamic content).
+     * window.MODAL.open() accepts HTML string; we use a local wrapper that
+     * empties the modal-body and appends the pre-built DOM node.
+     */
+    function openModalWithNode(node) {
+      // Use MODAL.open('') to open the overlay (sets display), then replace body content
+      window.MODAL.open('');
+      var body = document.querySelector('#modal-overlay .modal-body');
+      if (body) {
+        body.textContent = '';  // clear the empty string set by MODAL.open
+        body.appendChild(node);
+      }
+    }
+
+    /* ── Appointment table ────────────────────────────────────── */
+    function openRescheduleModal(apptId) {
+      openModalWithNode(buildRescheduleModal(apptId));
+    }
+
+    function confirmReschedule(apptId) {
+      var dateInput = document.getElementById('modal-new-date');
+      if (!dateInput || !dateInput.value) {
+        window.TOAST && window.TOAST.show('Please select a date.');
+        return;
+      }
+      var newDate = dateInput.value;
+      window.MODAL.close();
+      var row = document.getElementById('appt-row-' + apptId);
+      if (row) row.cells[0].textContent = fmtDate(newDate);
+      window.TOAST && window.TOAST.show('Appointment rescheduled successfully.');
+    }
+
+    function openCancelModal(apptId) {
+      openModalWithNode(buildCancelModal(apptId));
+    }
+
+    function confirmCancel(apptId) {
+      window.MODAL.close();
+      var row = document.getElementById('appt-row-' + apptId);
+      if (row) {
+        row.classList.add('row-cancelled');
+        var statCell = row.cells[4];
+        if (statCell) {
+          statCell.textContent = '';
+          statCell.appendChild(makeBadge('cancelled'));
+        }
+        var btns = row.querySelectorAll('button');
+        btns.forEach(function (b) { b.disabled = true; b.style.opacity = '0.4'; });
+      }
+      window.TOAST && window.TOAST.show('Appointment cancelled.');
+    }
+
+    function buildAppointments() {
+      var appts = (window.CLINIC_CONFIG && window.CLINIC_CONFIG._demo
+        && window.CLINIC_CONFIG._demo.upcomingAppointments) || [];
+      var tbody = document.getElementById('appt-tbody');
+      var countEl = document.getElementById('appt-count');
+      if (!tbody) return;
+
+      if (countEl) countEl.textContent = appts.length;
+      tbody.textContent = '';
+
+      appts.forEach(function (a) {
+        var tr = document.createElement('tr');
+        tr.id = 'appt-row-' + a.id;
+
+        var dateTd = el('td', fmtDate(a.date));
+        var timeTd = el('td', a.time);
+        var docTd  = el('td', a.doctor);
+        var svcTd  = el('td', a.service);
+        var statTd = document.createElement('td');
+        statTd.appendChild(makeBadge(a.status));
+
+        var actTd = document.createElement('td');
+        actTd.className = 'actions-cell';
+
+        var reschedBtn = el('button', 'Reschedule', { type: 'button', class: 'btn-sm btn-sm-outline' });
+        (function (id) {
+          reschedBtn.addEventListener('click', function () { openRescheduleModal(id); });
+        })(a.id);
+
+        var cancelBtn = el('button', 'Cancel', { type: 'button', class: 'btn-sm btn-sm-danger' });
+        (function (id) {
+          cancelBtn.addEventListener('click', function () { openCancelModal(id); });
+        })(a.id);
+
+        actTd.appendChild(reschedBtn);
+        actTd.appendChild(cancelBtn);
+
+        tr.appendChild(dateTd);
+        tr.appendChild(timeTd);
+        tr.appendChild(docTd);
+        tr.appendChild(svcTd);
+        tr.appendChild(statTd);
+        tr.appendChild(actTd);
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ── Visit history ────────────────────────────────────────── */
+    function buildVisitHistory() {
+      var visits = (window.CLINIC_CONFIG && window.CLINIC_CONFIG._demo
+        && window.CLINIC_CONFIG._demo.visitHistory) || [];
+      var tbody = document.getElementById('history-tbody');
+      if (!tbody) return;
+      tbody.textContent = '';
+
+      visits.forEach(function (v) {
+        var tr = document.createElement('tr');
+
+        var dateTd  = el('td', fmtDate(v.date));
+        var docTd   = el('td', v.doctor);
+        var svcTd   = el('td', v.service);
+        var notesTd = document.createElement('td');
+
+        /* Notes icon — static SVG authored by developer, no config/user data */
+        var notesBtn = document.createElement('button');
+        notesBtn.className = 'btn-notes';
+        notesBtn.title = 'View notes';
+        notesBtn.setAttribute('aria-label', 'View visit notes');
+        /* safe: fully static developer-authored SVG markup, no user/config strings */
+        notesBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" '
+          + 'stroke="currentColor" fill="none" stroke-width="1.8">'
+          + '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>'
+          + '<polyline points="14 2 14 8 20 8"/>'
+          + '<line x1="16" y1="13" x2="8" y2="13"/>'
+          + '<line x1="16" y1="17" x2="8" y2="17"/>'
+          + '</svg>';
+
+        (function (notes) {
+          notesBtn.addEventListener('click', function () {
+            openModalWithNode(buildNotesModal(notes));
+          });
+        })(v.notes);
+
+        notesTd.appendChild(notesBtn);
+
+        tr.appendChild(dateTd);
+        tr.appendChild(docTd);
+        tr.appendChild(svcTd);
+        tr.appendChild(notesTd);
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ── Documents ────────────────────────────────────────────── */
+    function buildDocuments() {
+      var docs = (window.CLINIC_CONFIG && window.CLINIC_CONFIG._demo
+        && window.CLINIC_CONFIG._demo.documents) || [];
+      var list = document.getElementById('docs-list');
+      if (!list) return;
+      list.textContent = '';
+
+      docs.forEach(function (doc) {
+        var row = el('div', null, { class: 'doc-row' });
+
+        var icon = el('div', '\uD83D\uDCC4', { class: 'doc-icon' }); // 📄
+
+        var info = el('div', null, { class: 'doc-info' });
+        var name = el('div', doc.name, { class: 'doc-name' });
+        var meta = el('div', fmtDate(doc.date), { class: 'doc-meta' });
+        info.appendChild(name);
+        info.appendChild(meta);
+
+        var typeBadge = el('span', doc.type, { class: 'badge badge-gray' });
+        typeBadge.style.flexShrink = '0';
+
+        var dlBtn = el('button', 'Download', { type: 'button', class: 'btn-sm btn-sm-outline' });
+        dlBtn.addEventListener('click', function () {
+          window.TOAST && window.TOAST.show('Download starting\u2026');
+        });
+
+        row.appendChild(icon);
+        row.appendChild(info);
+        row.appendChild(typeBadge);
+        row.appendChild(dlBtn);
+        list.appendChild(row);
+      });
+    }
+
+    /* ── Init dashboard ───────────────────────────────────────── */
+    function initDashboard() {
+      buildAppointments();
+      buildVisitHistory();
+      buildDocuments();
+      showPortalPanel('panel-appointments');
+    }
+
+    /* ── Wire up event listeners on DOMContentLoaded ──────────── */
+    document.addEventListener('DOMContentLoaded', function () {
+
+      /* Login form */
+      var loginForm = document.getElementById('login-form');
+      if (loginForm) {
+        loginForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          showView('view-dashboard');
+          initDashboard();
+        });
+      }
+
+      /* Forgot password */
+      var forgotBtn = document.getElementById('forgot-btn');
+      if (forgotBtn) {
+        forgotBtn.addEventListener('click', function () {
+          var msg = document.getElementById('forgot-msg');
+          if (msg) msg.style.display = 'block';
+        });
+      }
+
+      /* Login → Register */
+      var gotoRegBtn = document.getElementById('goto-register-btn');
+      if (gotoRegBtn) {
+        gotoRegBtn.addEventListener('click', function () {
+          showView('view-register');
+          initRegister();
+        });
+      }
+
+      /* Register — back to login */
+      var regBackToLogin = document.getElementById('reg-back-to-login');
+      if (regBackToLogin) {
+        regBackToLogin.addEventListener('click', function () { showView('view-login'); });
+      }
+
+      /* Register step navigation */
+      var s1next = document.getElementById('reg-step1-next');
+      if (s1next) s1next.addEventListener('click', function () { showStep(2); });
+
+      var s2back = document.getElementById('reg-step2-back');
+      if (s2back) s2back.addEventListener('click', function () { showStep(1); });
+
+      var s2next = document.getElementById('reg-step2-next');
+      if (s2next) s2next.addEventListener('click', function () { showStep(3); });
+
+      var s3back = document.getElementById('reg-step3-back');
+      if (s3back) s3back.addEventListener('click', function () { showStep(2); });
+
+      var completeBtn = document.getElementById('reg-complete-btn');
+      if (completeBtn) completeBtn.addEventListener('click', completeRegistration);
+
+      /* Register success → dashboard */
+      var gotoDashBtn = document.getElementById('goto-dashboard-btn');
+      if (gotoDashBtn) {
+        gotoDashBtn.addEventListener('click', function () {
+          showView('view-dashboard');
+          initDashboard();
+        });
+      }
+
+      /* Register → sign in link */
+      var regSignin = document.getElementById('reg-signin-link');
+      if (regSignin) {
+        regSignin.addEventListener('click', function () { showView('view-login'); });
+      }
+
+      /* Dashboard sidebar nav items */
+      document.querySelectorAll('.portal-nav-item[data-panel]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showPortalPanel(btn.dataset.panel);
+        });
+      });
+
+      /* Sign out */
+      var signOutBtn = document.getElementById('nav-signout');
+      if (signOutBtn) {
+        signOutBtn.addEventListener('click', function () {
+          window.TOAST && window.TOAST.show('You have been signed out successfully.');
+          setTimeout(function () {
+            showView('view-login');
+            var loginForm2 = document.getElementById('login-form');
+            if (loginForm2) loginForm2.reset();
+            var forgotMsg = document.getElementById('forgot-msg');
+            if (forgotMsg) forgotMsg.style.display = 'none';
+          }, 1000);
+        });
+      }
+
+      /* Profile save */
+      var saveBtn = document.getElementById('save-profile-btn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          window.TOAST && window.TOAST.show('Profile updated successfully.');
+        });
+      }
+    });
+
+  }());
+  </script>
+</body>
+</html>

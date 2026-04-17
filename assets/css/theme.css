@@ -1,0 +1,54 @@
+/* =============================================
+   CLINIC IDENTITY — Edit CSS variables here
+   to rebrand for a new clinic instantly.
+   ============================================= */
+:root {
+  /* Brand colours */
+  --primary:        #1B4332;
+  --primary-light:  #2D6A4F;
+  --primary-dark:   #0F2A1F;
+  --accent:         #C9A96E;
+  --accent-light:   #E0C490;
+
+  /* Backgrounds & surfaces */
+  --bg:             #FAF7F2;
+  --surface:        #FFFFFF;
+  --surface-warm:   #F0EBE0;
+  --surface-green:  #EAF0EC;
+
+  /* Text */
+  --text:           #1C1C1C;
+  --text-muted:     #5C5C5C;
+  --text-light:     #9A9A9A;
+
+  /* Borders */
+  --border:         #E0D8CC;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  /* Border radii */
+  --radius-sm:  6px;
+  --radius-md:  14px;
+  --radius-lg:  28px;
+  --radius-xl:  56px;
+
+  /* Layout */
+  --section-gap: clamp(5rem, 10vw, 9rem);
+  --container:   1200px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.14);
+
+  /* Transitions */
+  --transition-fast: 0.2s;
+  --transition-base: 0.35s;
+
+  /* Z-indices */
+  --z-nav:   100;
+  --z-modal: 500;
+  --z-toast: 600;
+}
